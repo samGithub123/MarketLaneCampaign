@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC08",
+  "title": "Tiny cluster / no evidence",
+  "trigger": "Use a cluster of 12 customers split across arms.",
+  "expected_behaviour": "Declare insufficient evidence, revise design or keep inconclusive; no mandatory winner.",
+  "input_change": {
+    "runtime": "test a 12-customer cohort"
+  },
+  "reset_to_base": true
+}

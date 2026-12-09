@@ -1,0 +1,2 @@
+INSERT INTO "marketing_campaigns" VALUES('HIST01','Kitchen discovery','Observational history; not randomized causal evidence','OFFLINE_SYNTHETIC','COMPLETE','2025-11-05 10:00:00','2025-11-19 10:00:00','retained_purchase',100000.0);
+INSERT INTO "marketing_campaigns" VALUES('HIST02','Beauty value offer','Observational history; not randomized causal evidence','OFFLINE_SYNTHETIC','COMPLETE','2025-12-05 10:00:00','2025-12-19 10:00:00','retained_purchase',100000.0);

@@ -1,0 +1,46 @@
+# MarketLane Campaign Lab
+
+A campaign decision tool for a fictional Indian online store (IITM Agentic AI capstone, Project 2). It helps a marketing team decide **whom to contact, what to say, which experiment result to trust, and when it is safe and profitable to scale**. Concluding "not enough evidence" is a valid outcome.
+
+```
+profile customers → cluster → plan A/B/control test → simulate responses → decide
+   → approve → deliver to opted-in classmates → ask questions about what happened
+```
+
+## Stack
+Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [requirements/Tech_Stack.md](requirements/Tech_Stack.md).
+
+## Phases
+
+| # | Phase | Status |
+|---|---|---|
+| 1 | [Data understanding and preparation](requirements/phases/Phase1_Data_Understanding_Preparation.md) | Not started |
+| 2 | [Customer segmentation](requirements/phases/Phase2_Customer_Segmentation.md) | Not started |
+| 3 | [Campaign management](requirements/phases/Phase3_Campaign_Management.md) | Not started |
+| 4 | [Experiment engine](requirements/phases/Phase4_Experiment_Engine.md) | Not started |
+| 5 | [Response simulator](requirements/phases/Phase5_Response_Simulator.md) | Not started |
+| 6 | [Evaluation and decision engine](requirements/phases/Phase6_Evaluation_Decision_Engine.md) | Not started |
+| 7 | [Approval and delivery](requirements/phases/Phase7_Approval_Delivery.md) | Not started |
+| 8 | [AI marketing assistant](requirements/phases/Phase8_AI_Marketing_Assistant.md) | Not started |
+| 9 | [Hardening and submission](requirements/phases/Phase9_Hardening_Submission.md) | Not started |
+
+## Folders
+
+| Folder | Purpose |
+|---|---|
+| [requirements/](requirements/) | Full requirements, tech stack, phase task files |
+| [database/](database/) | All SQL: source tables and seed data, numbered migrations, `apply_migrations.py` |
+| [codebase/](codebase/) | Application skeleton: backend, worker, simulator, frontend |
+| [reference/](reference/) | Read-only guides, rules, edge-case scenarios, evidence templates |
+| [evidence/](evidence/) | Frozen plans, scenario results, traces, cost ledgers, redacted proof |
+
+## Get started
+1. Read [requirements/Project_Requirements.md](requirements/Project_Requirements.md).
+2. Set up the environment: [codebase/README.md](codebase/README.md).
+3. Build phase by phase, starting with [requirements/phases/README.md](requirements/phases/README.md).
+
+## Rules
+- Data is SQL only (no CSV). The `source` schema is read-only.
+- Features use only data before 2026-01-01 00:00 Asia/Kolkata; `UNKNOWN_ASOF` stays unknown.
+- `SIMULATED` and `LIVE_TEST` are never mixed in statistics or reporting.
+- No secrets or real recipient endpoints in git. Use `codebase/.env` (ignored).

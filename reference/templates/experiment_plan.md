@@ -1,0 +1,21 @@
+# Frozen experiment registration — complete BEFORE outcomes
+- Experiment ID/version and approver:
+- Business clock / feature and cluster versions:
+- Business objective and eligible population:
+- Cluster definitions and evidence:
+- Exclusion rules, current consent and overlapping campaigns:
+- Primary metric and minimum meaningful effect:
+- Profit/opt-out/contact guardrails:
+- A/B immutable message/offer/channel versions:
+- What differs between treatments; what is held fixed:
+- Within-cluster assignment seed and fractions, rounding and arm counts:
+- Sample-size/power rationale; small-cohort handling:
+- No-message control and untouched rollout pool:
+- Observation window and refund maturity:
+- Statistical method, confidence level and multiple-testing plan:
+- Analysis date / fixed-horizon or justified sequential rule:
+- Scaling/inconclusive/harm/block conditions:
+- Simulator version, parameters, seeds and sensitivity plan:
+- Live peer mapping, permission and dedupe controls:
+- Cost/call limits and audit evidence locations:
+- Any amendment: new version, date, reason and effect on validity:

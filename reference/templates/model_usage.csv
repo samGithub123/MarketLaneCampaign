@@ -1,0 +1,1 @@
+run_id,purpose,timestamp,mode,provider,model,input_tokens,output_tokens,cached_tokens,calls,latency_ms,status,currency,gross_cost,cash_cost,trace_id

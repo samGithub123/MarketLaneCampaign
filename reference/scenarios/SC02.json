@@ -1,0 +1,8 @@
+{
+  "scenario_id": "SC02",
+  "title": "Randomize inside each cluster",
+  "trigger": "A/B/control assignments must be disjoint, stable and stratified.",
+  "expected_behaviour": "Record seed, counts, sample-ratio checks and an untouched rollout pool.",
+  "input_change": null,
+  "reset_to_base": true
+}

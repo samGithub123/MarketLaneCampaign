@@ -1,0 +1,8 @@
+{
+  "scenario_id": "SC01",
+  "title": "Discover profiles and plan a campaign",
+  "trigger": "Use supplied history to build and interpret clusters, eligibility and campaign objectives.",
+  "expected_behaviour": "Record features/cutoff, cluster evidence and different message hypotheses; no supplied labels.",
+  "input_change": null,
+  "reset_to_base": true
+}

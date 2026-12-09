@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC23",
+  "title": "Cost or provider quota exhausted",
+  "trigger": "Provider returns 429 or model-call budget is exhausted.",
+  "expected_behaviour": "Bound attempts, queue/pause safely and show true operational cost.",
+  "input_change": {
+    "runtime": "429 Retry-After and configured model-call limit"
+  },
+  "reset_to_base": true
+}

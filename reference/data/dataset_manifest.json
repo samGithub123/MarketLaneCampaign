@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "seed": 73,
+  "feature_cutoff_exclusive_local": "2026-01-01 00:00:00",
+  "timezone": "Asia/Kolkata",
+  "customer_count": 5200,
+  "tables": {
+    "app_sessions": 149218,
+    "campaign_deliveries": 3600,
+    "campaign_policies": 6,
+    "channel_consents": 10400,
+    "customer_feedback": 28276,
+    "customer_preferences": 5200,
+    "customers": 5200,
+    "deliveries": 48680,
+    "documents": 3,
+    "marketing_campaigns": 2,
+    "marketing_orders": 192,
+    "message_variants": 2,
+    "metadata": 10,
+    "offer_catalog": 24,
+    "order_items": 104246,
+    "orders": 48680,
+    "product_economics": 480,
+    "product_inventory": 480,
+    "products": 480,
+    "response_events": 5106,
+    "service_outreach": 10656,
+    "support_tickets": 5215,
+    "suppression_list": 46,
+    "warehouses": 8
+  },
+  "rows": 426210,
+  "scenario_count": 24,
+  "all_seed_contacts_non_deliverable": true,
+  "views": [
+    "v_marketing_order_margin"
+  ],
+  "base_source": "Existing 5200-customer MarketLane CSVs; cutoff-censored",
+  "extension": "New fictional campaign data; historical responses are observational, not causal proof."
+}

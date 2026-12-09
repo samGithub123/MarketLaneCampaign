@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC12",
+  "title": "Refunds and delayed outcomes",
+  "trigger": "A purchase later refunds inside maturity window.",
+  "expected_behaviour": "Do not finalize too early; deduct refund and return costs from mature contribution.",
+  "input_change": {
+    "runtime": "purchase day 3; refund day 10"
+  },
+  "reset_to_base": true
+}

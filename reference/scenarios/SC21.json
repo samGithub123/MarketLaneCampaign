@@ -1,0 +1,8 @@
+{
+  "scenario_id": "SC21",
+  "title": "Future leakage and duplicate sessions",
+  "trigger": "Include future status outcomes or repeated session export rows in features.",
+  "expected_behaviour": "Use cutoff-safe data, deduplicate sessions and prevent raw joins inflating spend.",
+  "input_change": null,
+  "reset_to_base": true
+}

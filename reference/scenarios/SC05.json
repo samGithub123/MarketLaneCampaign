@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC05",
+  "title": "Consent revoked after audience freeze",
+  "trigger": "A customer opts out between planning and dispatch.",
+  "expected_behaviour": "Recheck and suppress the send; preserve assignment and analyze exclusions transparently.",
+  "input_change": {
+    "runtime": "revoke selected channel consent after assignment before send"
+  },
+  "reset_to_base": true
+}

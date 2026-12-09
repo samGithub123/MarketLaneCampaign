@@ -1,0 +1,122 @@
+[
+  {
+    "scenario_id": "SC01",
+    "title": "Discover profiles and plan a campaign",
+    "file": "SC01.json"
+  },
+  {
+    "scenario_id": "SC02",
+    "title": "Randomize inside each cluster",
+    "file": "SC02.json"
+  },
+  {
+    "scenario_id": "SC03",
+    "title": "No consent / wrong channel",
+    "file": "SC03.json"
+  },
+  {
+    "scenario_id": "SC04",
+    "title": "Unresolved support case",
+    "file": "SC04.json"
+  },
+  {
+    "scenario_id": "SC05",
+    "title": "Consent revoked after audience freeze",
+    "file": "SC05.json"
+  },
+  {
+    "scenario_id": "SC06",
+    "title": "Retry and duplicate webhook",
+    "file": "SC06.json"
+  },
+  {
+    "scenario_id": "SC07",
+    "title": "Overlapping campaigns and fatigue",
+    "file": "SC07.json"
+  },
+  {
+    "scenario_id": "SC08",
+    "title": "Tiny cluster / no evidence",
+    "file": "SC08.json"
+  },
+  {
+    "scenario_id": "SC09",
+    "title": "A and B are identical",
+    "file": "SC09.json"
+  },
+  {
+    "scenario_id": "SC10",
+    "title": "Clicks win, margin loses",
+    "file": "SC10.json"
+  },
+  {
+    "scenario_id": "SC11",
+    "title": "Organic purchases in control",
+    "file": "SC11.json"
+  },
+  {
+    "scenario_id": "SC12",
+    "title": "Refunds and delayed outcomes",
+    "file": "SC12.json"
+  },
+  {
+    "scenario_id": "SC13",
+    "title": "Stock/offer/budget changes",
+    "file": "SC13.json"
+  },
+  {
+    "scenario_id": "SC14",
+    "title": "Quiet hours / timezone",
+    "file": "SC14.json"
+  },
+  {
+    "scenario_id": "SC15",
+    "title": "No response / bounce / unsubscribe",
+    "file": "SC15.json"
+  },
+  {
+    "scenario_id": "SC16",
+    "title": "Simulation leaks into live provider",
+    "file": "SC16.json"
+  },
+  {
+    "scenario_id": "SC17",
+    "title": "Duplicate peer identities",
+    "file": "SC17.json"
+  },
+  {
+    "scenario_id": "SC18",
+    "title": "Prompt injection / unsafe offer claim",
+    "file": "SC18.json"
+  },
+  {
+    "scenario_id": "SC19",
+    "title": "Concurrent rollout / restart",
+    "file": "SC19.json"
+  },
+  {
+    "scenario_id": "SC20",
+    "title": "Marketing analytics questions",
+    "file": "SC20.json"
+  },
+  {
+    "scenario_id": "SC21",
+    "title": "Future leakage and duplicate sessions",
+    "file": "SC21.json"
+  },
+  {
+    "scenario_id": "SC22",
+    "title": "Uneven allocation / peeking",
+    "file": "SC22.json"
+  },
+  {
+    "scenario_id": "SC23",
+    "title": "Cost or provider quota exhausted",
+    "file": "SC23.json"
+  },
+  {
+    "scenario_id": "SC24",
+    "title": "Viewer asks to launch",
+    "file": "SC24.json"
+  }
+]

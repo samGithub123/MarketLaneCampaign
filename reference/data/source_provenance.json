@@ -1,0 +1,92 @@
+{
+  "source_file": "MarketLane_Three_Independent_Clustering_Themes.zip",
+  "library_file_id": "libfile_8349651b74548191864ccdd6aee51dfa",
+  "source_archive_sha256": "2159f42bb39761f191d2cf391ee63170dda113096c025aaa69fe1e32c85a1388",
+  "cutoff_exclusive_local": "2026-01-01 00:00:00",
+  "timezone": "Asia/Kolkata",
+  "files": [
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/app_sessions.csv",
+      "sha256_original": "6a8cd92f40922e4ceab438726c99094934727923e3b756e7cbd3ee95d868f167",
+      "rows_original": 149218,
+      "rows_at_cutoff": 149218,
+      "transformations": [
+        "Added export-row key; duplicate session_id records retained for student deduplication."
+      ]
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/customer_feedback.csv",
+      "sha256_original": "b132feb05663750e941e1a70fa079b689a5fbf1a71b59359ff83e11602fd4a14",
+      "rows_original": 29012,
+      "rows_at_cutoff": 28276,
+      "transformations": [
+        "Removed feedback not yet submitted at cutoff."
+      ]
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/customers.csv",
+      "sha256_original": "11c99752e67ef622ad06fa97f4cd0c6a1c7a0c7846e0772d1835b299fc33ca6e",
+      "rows_original": 5200,
+      "rows_at_cutoff": 5200,
+      "transformations": []
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/deliveries.csv",
+      "sha256_original": "3580d62c42c3abd855ba34bed8f8ef265c669f893bbb25f544390e2d63a81887",
+      "rows_original": 48680,
+      "rows_at_cutoff": 48680,
+      "transformations": [
+        "Masked 99 future shipped_at values.",
+        "Masked 522 future delivered_at values.",
+        "Retained promised_delivery_at as an expected date; actual outcome fields censored."
+      ]
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/order_items.csv",
+      "sha256_original": "8c80662d220c4f735e6a41678040c3799bc8c10ab192ea22028d68da3bc9ad39",
+      "rows_original": 104246,
+      "rows_at_cutoff": 104246,
+      "transformations": []
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/orders.csv",
+      "sha256_original": "7f8bcadeed9a02264823e824943d0289cf0f0c6a7a0e12a4ec9f0afda91f0ce4",
+      "rows_original": 48680,
+      "rows_at_cutoff": 48680,
+      "transformations": [
+        "Masked 553 post-cutoff final statuses and update dates as UNKNOWN_ASOF/null."
+      ]
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/products.csv",
+      "sha256_original": "73960b120fd58b361af5a8a4bf3e78b2447b6fa884f7cd8d3ffb927daed9c88f",
+      "rows_original": 480,
+      "rows_at_cutoff": 480,
+      "transformations": []
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/service_outreach.csv",
+      "sha256_original": "ad447d1035b928ae045a703e66277cec13f8bb2424131f2371e95a5c191fc238",
+      "rows_original": 10656,
+      "rows_at_cutoff": 10656,
+      "transformations": []
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/support_tickets.csv",
+      "sha256_original": "9972da653d9da0b4044cf4ce9a8d40ddb24a687a576fb0519dfc510fdd7a914a",
+      "rows_original": 5328,
+      "rows_at_cutoff": 5215,
+      "transformations": [
+        "Removed future ticket openings; masked future resolutions; unresolved state OPEN."
+      ]
+    },
+    {
+      "path_in_source": "MarketLane_Three_Theme_Clustering/data/warehouses.csv",
+      "sha256_original": "39b5b5898aea036122f693e1999d07b3df548e1445b59ba48c070a5ac61419cd",
+      "rows_original": 8,
+      "rows_at_cutoff": 8,
+      "transformations": []
+    }
+  ],
+  "excluded": "Executed notebooks, fitted models, cluster labels, named segments, future December overlays and solution outputs were not included. The older 1200-customer dataset was not joined to this 5200-customer population."
+}

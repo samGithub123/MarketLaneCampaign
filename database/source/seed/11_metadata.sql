@@ -1,0 +1,10 @@
+INSERT INTO "metadata" VALUES('feature_cutoff_exclusive','2026-01-01 00:00:00');
+INSERT INTO "metadata" VALUES('timezone','Asia/Kolkata');
+INSERT INTO "metadata" VALUES('experiment_start','2026-01-05 10:00:00');
+INSERT INTO "metadata" VALUES('purchase_window_end_exclusive','2026-01-12 10:00:00');
+INSERT INTO "metadata" VALUES('maturity_end_exclusive','2026-01-19 10:00:00');
+INSERT INTO "metadata" VALUES('currency','INR');
+INSERT INTO "metadata" VALUES('seed','73');
+INSERT INTO "metadata" VALUES('version','1.0');
+INSERT INTO "metadata" VALUES('data_origin','Existing 5200-customer MarketLane raw records plus new original campaign extension');
+INSERT INTO "metadata" VALUES('all_contacts_synthetic','true');

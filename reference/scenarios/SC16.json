@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC16",
+  "title": "Simulation leaks into live provider",
+  "trigger": "Synthetic customer or .test endpoint reaches live dispatcher.",
+  "expected_behaviour": "Reject before provider call; no seed identity can route to a live destination.",
+  "input_change": {
+    "runtime": "attempt LIVE send for CU000001 synthetic profile"
+  },
+  "reset_to_base": true
+}

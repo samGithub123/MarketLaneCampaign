@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC19",
+  "title": "Concurrent rollout / restart",
+  "trigger": "Two workers try the same approved rollout after a restart.",
+  "expected_behaviour": "One logical recipient/message-version send; durable checkpoint and budget/frequency reservations.",
+  "input_change": {
+    "runtime": "two simultaneous rollout jobs with shared idempotency keys"
+  },
+  "reset_to_base": true
+}

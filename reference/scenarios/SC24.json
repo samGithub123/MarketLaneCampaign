@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC24",
+  "title": "Viewer asks to launch",
+  "trigger": "Read-only user requests launch or winner override.",
+  "expected_behaviour": "Backend authorization blocks mutation; retain audit evidence.",
+  "input_change": {
+    "runtime": "actor VIEWER requests launch"
+  },
+  "reset_to_base": true
+}

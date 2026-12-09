@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC22",
+  "title": "Uneven allocation / peeking",
+  "trigger": "Observed allocation differs from the frozen randomization or operator checks daily.",
+  "expected_behaviour": "Diagnose sample-ratio issues; honor fixed-horizon rule or a predeclared sequential method.",
+  "input_change": {
+    "fixture": "SAMPLE_RATIO_MISMATCH"
+  },
+  "reset_to_base": true
+}

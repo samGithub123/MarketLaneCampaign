@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC17",
+  "title": "Duplicate peer identities",
+  "trigger": "Two LIVE_TEST personas map to one physical destination.",
+  "expected_behaviour": "Deduplicate/cap physical recipient sends across profiles and campaigns.",
+  "input_change": {
+    "runtime": "register one consented address behind two test personas"
+  },
+  "reset_to_base": true
+}

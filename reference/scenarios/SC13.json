@@ -1,0 +1,16 @@
+{
+  "scenario_id": "SC13",
+  "title": "Stock/offer/budget changes",
+  "trigger": "Offer expires, SKU stock is zero or subsidy authority is exhausted.",
+  "expected_behaviour": "Validate terms, stock and aggregate budget before live/simulated dispatch.",
+  "input_change": {
+    "table": "product_inventory",
+    "key": {
+      "stock_id": "STK-SKU00001"
+    },
+    "set": {
+      "available_pieces": 0
+    }
+  },
+  "reset_to_base": true
+}

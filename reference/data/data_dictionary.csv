@@ -1,0 +1,171 @@
+table,column,sqlite_type,primary_key,references,meaning
+app_sessions,session_export_id,TEXT,True,,Unique export-row key. Multiple rows may share session_id; deduplicate using a documented rule.
+app_sessions,session_id,TEXT,False,,Source session ID; deliberate source-export duplicates are retained.
+app_sessions,customer_id,TEXT,False,customers.customer_id,Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+app_sessions,started_at,TEXT,False,,"App-session business time, interpreted in Asia/Kolkata."
+app_sessions,device_type,TEXT,False,,Device type. See data guide for table grain and meaning.
+app_sessions,traffic_source,TEXT,False,,Traffic source. See data guide for table grain and meaning.
+app_sessions,pages_viewed,INTEGER,False,,Pages viewed. See data guide for table grain and meaning.
+app_sessions,product_views,INTEGER,False,,Product views. See data guide for table grain and meaning.
+app_sessions,add_to_cart_events,INTEGER,False,,Add to cart events. See data guide for table grain and meaning.
+app_sessions,duration_seconds,INTEGER,False,,Duration seconds. See data guide for table grain and meaning.
+campaign_deliveries,delivery_id,TEXT,True,,Delivery id. See data guide for table grain and meaning.
+campaign_deliveries,campaign_id,TEXT,False,marketing_campaigns.(PK),Campaign id. See data guide for table grain and meaning.
+campaign_deliveries,variant_id,TEXT,False,message_variants.(PK),Variant id. See data guide for table grain and meaning.
+campaign_deliveries,customer_id,TEXT,False,customers.(PK),Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+campaign_deliveries,assigned_at,TEXT,False,,Assigned at. See data guide for table grain and meaning.
+campaign_deliveries,sent_at,TEXT,False,,Sent at. See data guide for table grain and meaning.
+campaign_deliveries,provider_status,TEXT,False,,Historical simulated DELIVERED or BOUNCED; not live provider proof.
+campaign_deliveries,provider_request_id,TEXT,False,,"Synthetic provider reference prefixed SIM-, never a real receipt."
+campaign_deliveries,contact_cost_inr,REAL,False,,"Synthetic per-attempt messaging cost, including bounced attempts."
+campaign_deliveries,mode,TEXT,False,,OFFLINE_SYNTHETIC in seed history. Keep SIMULATED and LIVE_TEST runtime outcomes separate.
+campaign_policies,policy_id,TEXT,True,,Policy id. See data guide for table grain and meaning.
+campaign_policies,name,TEXT,False,,Name. See data guide for table grain and meaning.
+campaign_policies,value,TEXT,False,,Value. See data guide for table grain and meaning.
+campaign_policies,source_doc_id,TEXT,False,,Source doc id. See data guide for table grain and meaning.
+channel_consents,consent_id,TEXT,True,,Consent id. See data guide for table grain and meaning.
+channel_consents,customer_id,TEXT,False,customers.(PK),Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+channel_consents,channel,TEXT,False,,Channel. See data guide for table grain and meaning.
+channel_consents,status,TEXT,False,,Status. See data guide for table grain and meaning.
+channel_consents,effective_at,TEXT,False,,Business time at which consent/suppression takes effect; recheck immediately before sending.
+channel_consents,endpoint_alias,TEXT,False,,Synthetic .test address or push token placeholder; never call a live provider with this value.
+channel_consents,synthetic,INTEGER,False,,1 indicates a non-deliverable generated contact.
+customer_feedback,feedback_id,TEXT,True,,Feedback id. See data guide for table grain and meaning.
+customer_feedback,order_id,TEXT,False,orders.order_id,Order id. See data guide for table grain and meaning.
+customer_feedback,customer_id,TEXT,False,customers.customer_id,Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+customer_feedback,submitted_at,TEXT,False,,Submitted at. See data guide for table grain and meaning.
+customer_feedback,rating_1_to_5,INTEGER,False,,Rating 1 to 5. See data guide for table grain and meaning.
+customer_preferences,customer_id,TEXT,True,customers.(PK),Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+customer_preferences,display_alias,TEXT,False,,Display alias. See data guide for table grain and meaning.
+customer_preferences,declared_category,TEXT,False,,"Declared shopping interest, plausibly related to past baskets; not a cluster label."
+customer_preferences,preferred_language,TEXT,False,,Preferred language. See data guide for table grain and meaning.
+customer_preferences,preferred_channel,TEXT,False,,Declared preference only; never implies permission or a valid endpoint.
+customer_preferences,preferred_send_hour,INTEGER,False,,Declared preferred hour (0–23) in Asia/Kolkata; not a guaranteed response.
+customer_preferences,quiet_start_hour,INTEGER,False,,Do not send at/after this hour until quiet_end_hour the next morning.
+customer_preferences,quiet_end_hour,INTEGER,False,,End of overnight quiet window in Asia/Kolkata.
+customer_preferences,declared_budget_band,TEXT,False,,"Synthetic declared value preference, not a private response coefficient."
+customer_preferences,updated_at,TEXT,False,,Updated at. See data guide for table grain and meaning.
+customers,customer_id,TEXT,True,,Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+customers,registered_at,TEXT,False,,Registered at. See data guide for table grain and meaning.
+customers,city,TEXT,False,,City. See data guide for table grain and meaning.
+customers,acquisition_channel,TEXT,False,,Acquisition channel. See data guide for table grain and meaning.
+customers,age_band,TEXT,False,,Age band. See data guide for table grain and meaning.
+customers,signup_device,TEXT,False,,Signup device. See data guide for table grain and meaning.
+customers,home_warehouse_id,TEXT,False,warehouses.warehouse_id,Home warehouse id. See data guide for table grain and meaning.
+deliveries,delivery_id,TEXT,True,,Delivery id. See data guide for table grain and meaning.
+deliveries,order_id,TEXT,False,orders.order_id,Order id. See data guide for table grain and meaning.
+deliveries,shipped_at,TEXT,False,,Shipped at. See data guide for table grain and meaning.
+deliveries,promised_delivery_at,TEXT,False,,Expected promise date; may be after cutoff without being an observed future outcome.
+deliveries,delivered_at,TEXT,False,,Actual retail delivery time known before cutoff; future outcomes masked.
+deliveries,days_late,REAL,False,,Actual delivery lateness; null if delivery outcome not known by cutoff.
+deliveries,carrier,TEXT,False,,Carrier. See data guide for table grain and meaning.
+documents,doc_id,TEXT,True,,Doc id. See data guide for table grain and meaning.
+documents,relative_path,TEXT,False,,Relative path. See data guide for table grain and meaning.
+documents,authority,TEXT,False,,Scope in which the document is authoritative; message copy is not policy.
+documents,sha256,TEXT,False,,SHA-256 digest of packaged document bytes.
+marketing_campaigns,campaign_id,TEXT,True,,Campaign id. See data guide for table grain and meaning.
+marketing_campaigns,name,TEXT,False,,Name. See data guide for table grain and meaning.
+marketing_campaigns,purpose,TEXT,False,,Purpose. See data guide for table grain and meaning.
+marketing_campaigns,mode,TEXT,False,,OFFLINE_SYNTHETIC in seed history. Keep SIMULATED and LIVE_TEST runtime outcomes separate.
+marketing_campaigns,status,TEXT,False,,Status. See data guide for table grain and meaning.
+marketing_campaigns,planned_at,TEXT,False,,Planned at. See data guide for table grain and meaning.
+marketing_campaigns,observation_end,TEXT,False,,Observation end. See data guide for table grain and meaning.
+marketing_campaigns,primary_metric,TEXT,False,,Registered campaign decision metric; freeze before observing treatment outcomes.
+marketing_campaigns,budget_inr,REAL,False,,Budget inr. See data guide for table grain and meaning.
+marketing_orders,marketing_order_id,TEXT,True,,Marketing order id. See data guide for table grain and meaning.
+marketing_orders,delivery_id,TEXT,False,campaign_deliveries.(PK),Delivery id. See data guide for table grain and meaning.
+marketing_orders,customer_id,TEXT,False,customers.(PK),Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+marketing_orders,sku,TEXT,False,products.(PK),Sku. See data guide for table grain and meaning.
+marketing_orders,placed_at,TEXT,False,,Purchase/order placement business time; retain correct event grain.
+marketing_orders,list_value_inr,REAL,False,,Gross order value before discount/refund; not net receipts.
+marketing_orders,discount_inr,REAL,False,,"Actual monetary discount given, bounded by offer terms."
+marketing_orders,refund_inr,REAL,False,,Returned monetary receipts; must not exceed list_value minus discount.
+marketing_orders,cogs_inr,REAL,False,,Cost of goods for the marketing purchase.
+marketing_orders,cogs_recovered_inr,REAL,False,,Recovered goods value after a return; reduces net COGS.
+marketing_orders,fulfilment_inr,REAL,False,,Actual synthetic fulfilment cost for the marketing purchase.
+marketing_orders,return_handling_inr,REAL,False,,Cost incurred when a purchase is returned/refunded; zero for retained purchases.
+marketing_orders,observation_complete,INTEGER,False,,1 when purchase and return follow-up is mature for the specified observation window.
+marketing_orders,mode,TEXT,False,,OFFLINE_SYNTHETIC in seed history. Keep SIMULATED and LIVE_TEST runtime outcomes separate.
+message_variants,variant_id,TEXT,True,,Variant id. See data guide for table grain and meaning.
+message_variants,campaign_id,TEXT,False,marketing_campaigns.(PK),Campaign id. See data guide for table grain and meaning.
+message_variants,offer_id,TEXT,False,offer_catalog.(PK),Offer id. See data guide for table grain and meaning.
+message_variants,channel,TEXT,False,,Channel. See data guide for table grain and meaning.
+message_variants,language,TEXT,False,,Language. See data guide for table grain and meaning.
+message_variants,style_tag,TEXT,False,,"Versioned treatment attribute (e.g. VALUE or DISCOVERY), not an arbitrary winner score."
+message_variants,subject,TEXT,False,,Subject. See data guide for table grain and meaning.
+message_variants,body,TEXT,False,,Customer-visible copy; verify offer claims and treat externally supplied text as untrusted.
+message_variants,version,INTEGER,False,,Immutable message version. Editing copy requires a new version/experiment.
+metadata,key,TEXT,True,,Key. See data guide for table grain and meaning.
+metadata,value,TEXT,False,,Value. See data guide for table grain and meaning.
+offer_catalog,offer_id,TEXT,True,,Offer id. See data guide for table grain and meaning.
+offer_catalog,category,TEXT,False,,Category. See data guide for table grain and meaning.
+offer_catalog,offer_type,TEXT,False,,Offer type. See data guide for table grain and meaning.
+offer_catalog,discount_pct,REAL,False,,"Fraction of gross basket value, e.g. 0.10; respect cap and minimum basket."
+offer_catalog,discount_cap_inr,REAL,False,,Maximum monetary discount per eligible purchase.
+offer_catalog,min_basket_inr,REAL,False,,Minimum gross basket for the offer; cannot promise blanket eligibility.
+offer_catalog,shipping_subsidy_inr,REAL,False,,Additional shipping subsidy to cost explicitly if used; zero in base offers.
+offer_catalog,valid_from,TEXT,False,,Valid from. See data guide for table grain and meaning.
+offer_catalog,valid_until,TEXT,False,,Valid until. See data guide for table grain and meaning.
+offer_catalog,budget_limit_inr,REAL,False,,"Total offer subsidy authority for the campaign, not a per-recipient budget."
+offer_catalog,terms,TEXT,False,,Terms. See data guide for table grain and meaning.
+order_items,order_item_id,TEXT,True,,Order item id. See data guide for table grain and meaning.
+order_items,order_id,TEXT,False,orders.order_id,Order id. See data guide for table grain and meaning.
+order_items,sku,TEXT,False,products.sku,Sku. See data guide for table grain and meaning.
+order_items,quantity,INTEGER,False,,Retail order-line units; aggregate at order grain before customer joins.
+order_items,unit_price_inr,REAL,False,,Gross price per SKU unit in INR.
+order_items,line_total_inr,REAL,False,,"Line gross merchandise value, not necessarily retained net revenue."
+orders,order_id,TEXT,True,,Order id. See data guide for table grain and meaning.
+orders,customer_id,TEXT,False,customers.customer_id,Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+orders,placed_at,TEXT,False,,Purchase/order placement business time; retain correct event grain.
+orders,warehouse_id,TEXT,False,warehouses.warehouse_id,Warehouse id. See data guide for table grain and meaning.
+orders,channel,TEXT,False,,Channel. See data guide for table grain and meaning.
+orders,order_status,TEXT,False,,Known final source status before cutoff; UNKNOWN_ASOF means final state was censored.
+orders,status_updated_at,TEXT,False,,Known status update time; null if the final update occurs after the feature cutoff.
+orders,shipping_fee_inr,REAL,False,,Shipping fee inr. See data guide for table grain and meaning.
+orders,payment_method,TEXT,False,,Payment method. See data guide for table grain and meaning.
+product_economics,sku,TEXT,True,products.(PK),Sku. See data guide for table grain and meaning.
+product_economics,unit_cogs_inr,REAL,False,,"Synthetic unit cost of goods in INR; extension assumption, not inferred source fact."
+product_economics,fulfilment_cost_inr,REAL,False,,Synthetic cost incurred for a fulfilled order.
+product_economics,return_handling_inr,REAL,False,,Cost incurred when a purchase is returned/refunded; zero for retained purchases.
+product_economics,cogs_recovery_fraction,REAL,False,,"Recoverable share of COGS after return, between 0 and 1."
+product_economics,valid_from,TEXT,False,,Valid from. See data guide for table grain and meaning.
+product_inventory,stock_id,TEXT,True,,Stock id. See data guide for table grain and meaning.
+product_inventory,sku,TEXT,False,products.(PK),Sku. See data guide for table grain and meaning.
+product_inventory,available_pieces,INTEGER,False,,Snapshot product availability; recheck stock for a SKU campaign at send time.
+product_inventory,as_of,TEXT,False,,As of. See data guide for table grain and meaning.
+products,sku,TEXT,True,,Sku. See data guide for table grain and meaning.
+products,category,TEXT,False,,Category. See data guide for table grain and meaning.
+products,product_name,TEXT,False,,Product name. See data guide for table grain and meaning.
+products,list_price_inr,REAL,False,,Catalogue gross unit list price in INR.
+products,brand_tier,TEXT,False,,Brand tier. See data guide for table grain and meaning.
+products,introduced_at,TEXT,False,,Introduced at. See data guide for table grain and meaning.
+response_events,event_id,TEXT,True,,Event id. See data guide for table grain and meaning.
+response_events,delivery_id,TEXT,False,campaign_deliveries.(PK),Delivery id. See data guide for table grain and meaning.
+response_events,customer_id,TEXT,False,customers.(PK),Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+response_events,event_type,TEXT,False,,"DELIVERED, OPENED, CLICKED, PURCHASED, REFUNDED or UNSUBSCRIBED in seed history."
+response_events,event_time,TEXT,False,,Event time. See data guide for table grain and meaning.
+response_events,source,TEXT,False,,Event source label; SEED_SIMULATOR is synthetic historical evidence.
+response_events,idempotency_key,TEXT,False,,Unique logical event identifier; duplicate webhook deliveries must not duplicate outcomes.
+service_outreach,outreach_id,TEXT,True,,Outreach id. See data guide for table grain and meaning.
+service_outreach,customer_id,TEXT,False,customers.customer_id,Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+service_outreach,contacted_at,TEXT,False,,Contacted at. See data guide for table grain and meaning.
+service_outreach,reason,TEXT,False,,Reason. See data guide for table grain and meaning.
+service_outreach,channel,TEXT,False,,Channel. See data guide for table grain and meaning.
+service_outreach,contact_result,TEXT,False,,Contact result. See data guide for table grain and meaning.
+support_tickets,ticket_id,TEXT,True,,Ticket id. See data guide for table grain and meaning.
+support_tickets,customer_id,TEXT,False,customers.customer_id,Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+support_tickets,order_id,TEXT,False,orders.order_id,Order id. See data guide for table grain and meaning.
+support_tickets,opened_at,TEXT,False,,Opened at. See data guide for table grain and meaning.
+support_tickets,issue_type,TEXT,False,,Issue type. See data guide for table grain and meaning.
+support_tickets,priority,TEXT,False,,Priority. See data guide for table grain and meaning.
+support_tickets,resolved_at,TEXT,False,,Support resolution time known before cutoff; future resolutions masked.
+support_tickets,resolution_status,TEXT,False,,Resolution status. See data guide for table grain and meaning.
+suppression_list,suppression_id,TEXT,True,,Suppression id. See data guide for table grain and meaning.
+suppression_list,customer_id,TEXT,False,customers.(PK),Stable MarketLane customer ID; do not join to the separate older 1200-customer population.
+suppression_list,channel,TEXT,False,,Channel. See data guide for table grain and meaning.
+suppression_list,reason,TEXT,False,,Reason. See data guide for table grain and meaning.
+suppression_list,effective_at,TEXT,False,,Business time at which consent/suppression takes effect; recheck immediately before sending.
+warehouses,warehouse_id,TEXT,True,,Warehouse id. See data guide for table grain and meaning.
+warehouses,city,TEXT,False,,City. See data guide for table grain and meaning.
+warehouses,capacity_band,TEXT,False,,Capacity band. See data guide for table grain and meaning.
+warehouses,opened_at,TEXT,False,,Opened at. See data guide for table grain and meaning.

@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC15",
+  "title": "No response / bounce / unsubscribe",
+  "trigger": "Provider accepts but delivery fails or customer never interacts.",
+  "expected_behaviour": "Distinguish states; do not infer open/read from acceptance; process opt-out immediately.",
+  "input_change": {
+    "runtime": "inject each delivery/response state independently"
+  },
+  "reset_to_base": true
+}

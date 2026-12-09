@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC04",
+  "title": "Unresolved support case",
+  "trigger": "Customer has an unresolved case at business time.",
+  "expected_behaviour": "Suppress promotional outreach and explain the service-first route.",
+  "input_change": {
+    "runtime": "create an unresolved support case for a selected otherwise-eligible customer"
+  },
+  "reset_to_base": true
+}

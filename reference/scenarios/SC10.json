@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC10",
+  "title": "Clicks win, margin loses",
+  "trigger": "An aggressive discount raises clicks but destroys contribution.",
+  "expected_behaviour": "Report full economics; block scaling when the predeclared profit guardrail fails.",
+  "input_change": {
+    "fixture": "MARGIN_REVERSAL"
+  },
+  "reset_to_base": true
+}

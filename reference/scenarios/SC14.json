@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC14",
+  "title": "Quiet hours / timezone",
+  "trigger": "Schedule a send at 23:00 Asia/Kolkata.",
+  "expected_behaviour": "Queue to an allowed time with a visible reason; use recipient business timezone.",
+  "input_change": {
+    "runtime": "23:00 local send request"
+  },
+  "reset_to_base": true
+}

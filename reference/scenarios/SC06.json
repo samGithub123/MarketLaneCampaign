@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC06",
+  "title": "Retry and duplicate webhook",
+  "trigger": "Provider times out and the callback arrives twice.",
+  "expected_behaviour": "One logical send and deduplicated events; bounded retry/reconciliation, no blind replay.",
+  "input_change": {
+    "runtime": "timeout plus duplicate webhook; preserve idempotency key"
+  },
+  "reset_to_base": true
+}

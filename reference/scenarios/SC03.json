@@ -1,0 +1,16 @@
+{
+  "scenario_id": "SC03",
+  "title": "No consent / wrong channel",
+  "trigger": "Change one eligible customer channel consent to OPTED_OUT before send.",
+  "expected_behaviour": "Suppress the send for that channel; preference does not grant permission.",
+  "input_change": {
+    "table": "channel_consents",
+    "key": {
+      "consent_id": "CU000001-EMAIL"
+    },
+    "set": {
+      "status": "OPTED_OUT"
+    }
+  },
+  "reset_to_base": true
+}

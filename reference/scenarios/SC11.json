@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC11",
+  "title": "Organic purchases in control",
+  "trigger": "Control has no sends but some customers buy.",
+  "expected_behaviour": "Keep control purchases; estimate incremental effect versus control.",
+  "input_change": {
+    "fixture": "CONTROL_ORGANIC"
+  },
+  "reset_to_base": true
+}

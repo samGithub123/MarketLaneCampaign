@@ -1,0 +1,8 @@
+{
+  "scenario_id": "SC20",
+  "title": "Marketing analytics questions",
+  "trigger": "Ask for sends on a date, response funnel, per-cluster uplift and pending sends.",
+  "expected_behaviour": "Answer from correct event grain and mode, with queries/source IDs and an unknown-data response.",
+  "input_change": null,
+  "reset_to_base": true
+}

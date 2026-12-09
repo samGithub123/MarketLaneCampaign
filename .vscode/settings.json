@@ -1,0 +1,8 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/codebase/backend/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["codebase/backend/tests"],
+  "python.testing.cwd": "${workspaceFolder}/codebase/backend",
+  "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true },
+  "search.exclude": { "database/source/seed": true, "**/node_modules": true, "**/.next": true }
+}

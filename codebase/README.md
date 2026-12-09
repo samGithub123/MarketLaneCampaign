@@ -1,0 +1,53 @@
+# Codebase
+
+Application skeleton. Each folder is filled in by the phase named in its docstring. Stack: [`../requirements/Tech_Stack.md`](../requirements/Tech_Stack.md).
+
+```
+codebase/
+  backend/    FastAPI app (app/core, db, routers, modules/*), tests/
+  worker/     background jobs (Phases 5, 7)
+  simulator/  response simulator package (Phase 5)
+  frontend/   Next.js app
+  .env.example
+```
+All SQL (source data and migrations) is in [`../database/`](../database/).
+
+## Prerequisites
+Python 3.11, Node 20+, local PostgreSQL 18, Git.
+
+## 1. Database
+Create the database once (pgAdmin or `psql`): `CREATE DATABASE marketlane_db;`
+The user name and password go in `DATABASE_URL` inside `codebase/.env` (never in code or git).
+
+## 2. Configuration
+```powershell
+copy .env.example .env      # edit .env; it is git-ignored
+```
+
+## 3. Backend environment
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+## 4. Load the database
+From the project root (`MarketLaneCampaign/`):
+```powershell
+codebase\backend\.venv\Scripts\python database\apply_migrations.py            # apply pending SQL files
+codebase\backend\.venv\Scripts\python database\apply_migrations.py --status   # show applied / pending
+```
+The runner applies `database/source/` (tables, then seed data) and `database/migrations/` in order and skips files already applied. The first run loads about 426,000 rows and can take a few minutes.
+
+## 5. Run
+```powershell
+cd backend
+.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000     # http://localhost:8000/docs
+
+cd ..\frontend
+npm install
+npm run dev                                                           # http://localhost:3000
+```
+
+## In VS Code
+Open the `MarketLaneCampaign` folder. **Terminal → Run Task** has install, apply-migrations and status tasks; **Run and Debug** starts the API and the frontend.

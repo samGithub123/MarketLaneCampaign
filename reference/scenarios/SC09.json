@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC09",
+  "title": "A and B are identical",
+  "trigger": "Two arm labels contain identical content and treatment attributes.",
+  "expected_behaviour": "Equal expected response; finite-sample random differences do not prove content superiority.",
+  "input_change": {
+    "runtime": "identical copies, offers, channels and times"
+  },
+  "reset_to_base": true
+}

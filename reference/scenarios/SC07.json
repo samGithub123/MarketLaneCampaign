@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC07",
+  "title": "Overlapping campaigns and fatigue",
+  "trigger": "The same person receives multiple campaign proposals.",
+  "expected_behaviour": "Enforce the cross-campaign frequency cap at send time and measure fatigue in simulation.",
+  "input_change": {
+    "runtime": "two competing campaigns plus existing contact log"
+  },
+  "reset_to_base": true
+}
