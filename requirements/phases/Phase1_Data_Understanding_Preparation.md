@@ -18,11 +18,11 @@ SC21 (future leakage / duplicate sessions).
 
 ## Dev Tasks
 - [ ] **Environment bootstrap (first)**
-  - [ ] Create database `marketlane` in local PostgreSQL 18, set `codebase/.env`, run `python database/apply_migrations.py` (loads the 24 source tables and seed data, then application schemas).
-  - [ ] Add a `/health` route that confirms DB connectivity.
+  - [x] Create database `marketlane_db` in local PostgreSQL 18, set `codebase/.env`, run `python database/apply_migrations.py` (loads the 24 source tables and seed data, then application schemas; `source` is read-only via triggers).
+  - [x] Add a `/health` route that confirms DB connectivity.
   - [ ] Start the provider spike and classmate recruitment (see phases README, Track A).
 - [ ] **Inventory the data pack**
-  - [ ] Load all 24 source tables (actual names: `customers`, `products`, `warehouses`, `orders`, `order_items`, `deliveries`, `app_sessions`, `support_tickets`, `customer_feedback`, `service_outreach`, `customer_preferences`, `channel_consents`, `suppression_list`, `product_economics`, `product_inventory`, `offer_catalog`, `marketing_campaigns`, `message_variants`, `campaign_deliveries`, `response_events`, `marketing_orders`, `campaign_policies`, `documents`, `metadata`) into the Postgres `source` schema; record row counts, columns, primary keys, foreign keys, and date ranges. Verify against `dataset_manifest.json` and `MANIFEST.sha256`.
+  - [ ] Load all 24 source tables (actual names: `customers`, `products`, `warehouses`, `orders`, `order_items`, `deliveries`, `app_sessions`, `support_tickets`, `customer_feedback`, `service_outreach`, `customer_preferences`, `channel_consents`, `suppression_list`, `product_economics`, `product_inventory`, `offer_catalog`, `marketing_campaigns`, `message_variants`, `campaign_deliveries`, `response_events`, `marketing_orders`, `campaign_policies`, `documents`, `metadata`) into the Postgres `source` schema; record row counts, columns, primary keys, foreign keys, and date ranges. Verify row counts against `reference/data/dataset_manifest.json`.
   - [ ] Document table grain (customer, order, order_item, session export row vs logical session, message attempt, response event, etc.).
   - [ ] Produce a reproducible data-audit artifact (script + markdown summary) with counts, null rates, distinct keys, and anomalies. Include **at least two reproducible queries on real analytical risks, each with a stated consequence** (e.g. session duplicates 149,218 rows vs 148,846 logical sessions; raw join inflation of orders × items × sessions; 553 `UNKNOWN_ASOF` statuses; 104 customers with no orders).
 - [ ] **Understand relationships**

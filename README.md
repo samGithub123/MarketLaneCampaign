@@ -14,7 +14,7 @@ Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [re
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | [Data understanding and preparation](requirements/phases/Phase1_Data_Understanding_Preparation.md) | Not started |
+| 1 | [Data understanding and preparation](requirements/phases/Phase1_Data_Understanding_Preparation.md) | In progress |
 | 2 | [Customer segmentation](requirements/phases/Phase2_Customer_Segmentation.md) | Not started |
 | 3 | [Campaign management](requirements/phases/Phase3_Campaign_Management.md) | Not started |
 | 4 | [Experiment engine](requirements/phases/Phase4_Experiment_Engine.md) | Not started |
