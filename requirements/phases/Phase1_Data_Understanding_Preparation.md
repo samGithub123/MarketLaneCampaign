@@ -29,11 +29,11 @@ SC21 (future leakage / duplicate sessions).
   - [x] Map entity relationships (customers → orders → order_items → products/warehouses; sessions/deliveries/support/feedback/service_outreach; campaign tables).
   - [x] Confirm how to join safely at the correct grain; note many-to-one risks.
   - [x] Explicitly document: do **not** join the older 1,200-customer MarketLane population to this dataset (matching IDs are not identity evidence).
-- [ ] **Handle data quality issues**
-  - [ ] Detect and handle duplicates; specifically dedupe session-export rows (372 repeated session IDs across 149,218 rows) without inflating activity/spend.
-  - [ ] Define missing-value handling rules (keep null/unknown vs impute) and document per feature.
-  - [ ] Note that consent is a **latest snapshot only** (no event log); past consent is unknown and reported as such. `UNKNOWN` consent is not consent.
-  - [ ] Validate referential integrity and flag orphan records.
+- [x] **Handle data quality issues**
+  - [x] Detect and handle duplicates; specifically dedupe session-export rows (372 repeated session IDs across 149,218 rows) without inflating activity/spend.
+  - [x] Define missing-value handling rules (keep null/unknown vs impute) and document per feature.
+  - [x] Note that consent is a **latest snapshot only** (no event log); past consent is unknown and reported as such. `UNKNOWN` consent is not consent.
+  - [x] Validate referential integrity and flag orphan records.
 - [ ] **Apply cutoff / leakage controls**
   - [ ] Define the cutoff: **1 January 2026 00:00 Asia/Kolkata** for all model/feature inputs.
   - [ ] Exclude/ignore post-cutoff information from features; keep 553 `UNKNOWN_ASOF` post-cutoff status updates as unknown (do not guess).
