@@ -30,13 +30,14 @@ Background worker  (simulation jobs · dispatch jobs · LLM provider · messagin
 | Analytics | pandas, scikit-learn | Cutoff-safe features, clustering, profiling | Seeded, versioned (`feature_version`, `cluster_model_version`). |
 | Statistics | NumPy, SciPy, statsmodels | Two-proportion/permutation/bootstrap tests, SRM, Holm/BH correction | Method registered before outcomes. |
 | Simulator | NumPy (seeded, hash-derived draws) | `p(outcome \| customer, treatment, context)` | Order-independent seeds (draw derived from a hash of seed, run, customer and event; see `reference/SIMULATOR_SPEC.md`). |
-| Database | **PostgreSQL 18** (local) via SQLAlchemy 2 + psycopg 3 | Runtime state, audit, idempotency, queues, reservations | Separate schemas per concern; schema `source` stays read-only. |
+| Database | **PostgreSQL 18** (local) via SQLAlchemy 2 + psycopg 3 | Runtime state, audit, idempotency, queues, reservations | Separate schemas per concern; schema `source` is read-only, enforced by triggers (`002_source_read_only.sql`). |
 | Migrations | Plain SQL files in `database/` + `database/apply_migrations.py` | Reproducible schema and data load | The runner applies every file once and skips files already applied (tracked in `public.schema_migrations`). No Alembic. |
 | Worker | Python process, **Postgres-backed job table** (`FOR UPDATE SKIP LOCKED`) | Simulation jobs, dispatch jobs, retries | No Redis/Celery: one less moving part; gives SC06/SC19 idempotency from DB constraints. |
 | LLM | **OpenAI API** (key from server `.env`) | Question intent routing, answer wording, style tags | Retrieval is deterministic parameterised SQL; no LLM-generated writes. Every call logged to `model_usage`. |
 | Messaging | **TBD (spike in Phase 1–2)**: candidate Resend (email) | Real sends to opted-in classmates | Provider accepted ≠ delivered ≠ read. |
 | Hosted data/auth | **TBD**: local Postgres is not "hosted" | Rubric requires durable hosted data/auth as a live capability | Candidates: Supabase or Neon free tier. Open decision. |
 | Auth | JWT issued by FastAPI; roles stored in DB | viewer · analyst · manager · approver | Secrets server-side only. |
+| Data audit | SQL in `database/audit/` + `build_report.py` | Reproducible `evidence/data_audit.md` | Read-only connection. |
 | Testing | pytest, httpx, Playwright (optional) | Unit, API, scenario SC01–SC24 harness | |
 | Tooling | VS Code, Git/GitHub, ruff, mypy (optional) | Regular check-ins | |
 

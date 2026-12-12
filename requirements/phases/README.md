@@ -25,7 +25,7 @@ Stack: [../Tech_Stack.md](../Tech_Stack.md). SQL: `../../database/` (source tabl
 
 | Phase | Primary code location |
 |---|---|
-| 1 | `database/` (source load + migrations), `codebase/backend/app/modules/analytics/` |
+| 1 | `database/` (source load, migrations, `audit/`), `codebase/backend/app/modules/analytics/` |
 | 2 | `codebase/backend/app/modules/analytics/` |
 | 3 | `codebase/backend/app/modules/` (campaign, eligibility), `app/core/` (auth/RBAC) |
 | 4 | `codebase/backend/app/modules/experiment/` |

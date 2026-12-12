@@ -11,7 +11,7 @@ Build a trustworthy, reproducible data foundation for MarketLane Campaign Lab: u
 ## Stack & Code Location
 - PostgreSQL 18 (local). All SQL lives in `database/`: `source/` (original tables + seed, loaded into schema `source`, read-only) and `migrations/` (numbered application changes). Applied by `database/apply_migrations.py`, which skips files already applied. No CSV is used.
 - Feature builder: `codebase/backend/app/modules/analytics/features.py` (pandas, SQL aggregation at the correct grain).
-- Audit script: `database/audit/*.sql` queries (plus a small runner) → `evidence/data_audit.md`.
+- Audit script: `database/audit/*.sql` queries, run by `database/audit/build_report.py` → `evidence/data_audit.md`; ER diagram in `evidence/er_diagram.md`.
 
 ## Scenarios Owned
 SC21 (future leakage / duplicate sessions).
@@ -21,14 +21,14 @@ SC21 (future leakage / duplicate sessions).
   - [x] Create database `marketlane_db` in local PostgreSQL 18, set `codebase/.env`, run `python database/apply_migrations.py` (loads the 24 source tables and seed data, then application schemas; `source` is read-only via triggers).
   - [x] Add a `/health` route that confirms DB connectivity.
   - [ ] Start the provider spike and classmate recruitment (see phases README, Track A).
-- [ ] **Inventory the data pack**
-  - [ ] Load all 24 source tables (actual names: `customers`, `products`, `warehouses`, `orders`, `order_items`, `deliveries`, `app_sessions`, `support_tickets`, `customer_feedback`, `service_outreach`, `customer_preferences`, `channel_consents`, `suppression_list`, `product_economics`, `product_inventory`, `offer_catalog`, `marketing_campaigns`, `message_variants`, `campaign_deliveries`, `response_events`, `marketing_orders`, `campaign_policies`, `documents`, `metadata`) into the Postgres `source` schema; record row counts, columns, primary keys, foreign keys, and date ranges. Verify row counts against `reference/data/dataset_manifest.json`.
-  - [ ] Document table grain (customer, order, order_item, session export row vs logical session, message attempt, response event, etc.).
-  - [ ] Produce a reproducible data-audit artifact (script + markdown summary) with counts, null rates, distinct keys, and anomalies. Include **at least two reproducible queries on real analytical risks, each with a stated consequence** (e.g. session duplicates 149,218 rows vs 148,846 logical sessions; raw join inflation of orders × items × sessions; 553 `UNKNOWN_ASOF` statuses; 104 customers with no orders).
-- [ ] **Understand relationships**
-  - [ ] Map entity relationships (customers → orders → order_lines → products/warehouses; sessions/deliveries/support/feedback/service_outreach; campaign tables).
-  - [ ] Confirm how to join safely at the correct grain; note many-to-one risks.
-  - [ ] Explicitly document: do **not** join the older 1,200-customer MarketLane population to this dataset (matching IDs are not identity evidence).
+- [x] **Inventory the data pack**
+  - [x] Load all 24 source tables (actual names: `customers`, `products`, `warehouses`, `orders`, `order_items`, `deliveries`, `app_sessions`, `support_tickets`, `customer_feedback`, `service_outreach`, `customer_preferences`, `channel_consents`, `suppression_list`, `product_economics`, `product_inventory`, `offer_catalog`, `marketing_campaigns`, `message_variants`, `campaign_deliveries`, `response_events`, `marketing_orders`, `campaign_policies`, `documents`, `metadata`) into the Postgres `source` schema; record row counts, columns, primary keys, foreign keys, and date ranges. Verify row counts against `reference/data/dataset_manifest.json`.
+  - [x] Document table grain (customer, order, order_item, session export row vs logical session, message attempt, response event, etc.).
+  - [x] Produce a reproducible data-audit artifact (script + markdown summary) with counts, null rates, distinct keys, and anomalies. Include **at least two reproducible queries on real analytical risks, each with a stated consequence** (e.g. session duplicates 149,218 rows vs 148,846 logical sessions; raw join inflation of orders × items × sessions; 553 `UNKNOWN_ASOF` statuses; 104 customers with no orders).
+- [x] **Understand relationships**
+  - [x] Map entity relationships (customers → orders → order_items → products/warehouses; sessions/deliveries/support/feedback/service_outreach; campaign tables).
+  - [x] Confirm how to join safely at the correct grain; note many-to-one risks.
+  - [x] Explicitly document: do **not** join the older 1,200-customer MarketLane population to this dataset (matching IDs are not identity evidence).
 - [ ] **Handle data quality issues**
   - [ ] Detect and handle duplicates; specifically dedupe session-export rows (372 repeated session IDs across 149,218 rows) without inflating activity/spend.
   - [ ] Define missing-value handling rules (keep null/unknown vs impute) and document per feature.

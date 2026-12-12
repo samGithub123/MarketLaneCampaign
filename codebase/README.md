@@ -10,7 +10,9 @@ codebase/
   frontend/   Next.js app
   .env.example
 ```
-All SQL (source data and migrations) is in [`../database/`](../database/).
+All SQL (source data, migrations and audit queries) is in [`../database/`](../database/). Run commands: [`../COMMANDS.md`](../COMMANDS.md).
+
+**Built so far:** `GET /health` (API and database connectivity).
 
 ## Prerequisites
 Python 3.11, Node 20+, local PostgreSQL 18, Git.
@@ -37,7 +39,7 @@ From the project root (`MarketLaneCampaign/`):
 codebase\backend\.venv\Scripts\python database\apply_migrations.py            # apply pending SQL files
 codebase\backend\.venv\Scripts\python database\apply_migrations.py --status   # show applied / pending
 ```
-The runner applies `database/source/` (tables, then seed data) and `database/migrations/` in order and skips files already applied. The first run loads about 426,000 rows and can take a few minutes.
+The runner applies `database/source/` (tables, then seed data) and `database/migrations/` in order and skips files already applied. Schema `source` is read-only: triggers reject every insert, update, delete and truncate. The first run loads about 426,000 rows and can take a few minutes.
 
 ## 5. Run
 ```powershell

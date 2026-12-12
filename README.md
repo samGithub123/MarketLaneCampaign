@@ -29,14 +29,14 @@ Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [re
 | Folder | Purpose |
 |---|---|
 | [requirements/](requirements/) | Full requirements, tech stack, phase task files |
-| [database/](database/) | All SQL: source tables and seed data, numbered migrations, `apply_migrations.py` |
+| [database/](database/) | All SQL: source tables and seed data, numbered migrations, `apply_migrations.py`, data audit queries (`audit/`) |
 | [codebase/](codebase/) | Application skeleton: backend, worker, simulator, frontend |
 | [reference/](reference/) | Read-only guides, rules, edge-case scenarios, evidence templates |
-| [evidence/](evidence/) | Frozen plans, scenario results, traces, cost ledgers, redacted proof |
+| [evidence/](evidence/) | [Data audit](evidence/data_audit.md), [ER diagram](evidence/er_diagram.md); later: frozen plans, scenario results, traces, cost ledgers, redacted proof |
 
 ## Get started
 1. Read [requirements/Project_Requirements.md](requirements/Project_Requirements.md).
-2. Set up the environment: [codebase/README.md](codebase/README.md).
+2. Set up the environment: [codebase/README.md](codebase/README.md). All run commands: [COMMANDS.md](COMMANDS.md).
 3. Build phase by phase, starting with [requirements/phases/README.md](requirements/phases/README.md).
 
 ## Rules
