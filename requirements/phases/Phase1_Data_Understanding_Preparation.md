@@ -47,6 +47,12 @@ SC21 (future leakage / duplicate sessions).
   - [ ] Include registered customers with little/no recent activity.
   - [ ] Document scaling/encoding choices for downstream clustering.
   - [ ] Version the feature table (`feature_version`, build timestamp, cutoff, code revision/seed where relevant).
+  - **Feature rules (agreed):**
+    - All 5,200 registered customers get one row, including those with no orders.
+    - Order counts, recency and ordered value exclude `CANCELLED` orders.
+    - Value kept counts only `DELIVERED` orders; `RETURNED` and `UNKNOWN_ASOF` orders are not counted.
+    - A customer with no orders has empty days-since-last-order and zero counts and values.
+    - Each table is summarised per customer before joining.
 - [ ] **Set cross-cutting foundations**
   - [ ] Define core IDs: customer, campaign, experiment, arm assignment, message attempt, event, trace/run.
   - [ ] Draft event/state model covering: draft vs approved, assigned vs sent, provider accepted vs delivered, open vs click/reply, purchase vs retained purchase, synthetic vs live, test vs rollout, numerical leader vs supported winner.
