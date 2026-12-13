@@ -34,34 +34,34 @@ SC21 (future leakage / duplicate sessions).
   - [x] Define missing-value handling rules (keep null/unknown vs impute) and document per feature.
   - [x] Note that consent is a **latest snapshot only** (no event log); past consent is unknown and reported as such. `UNKNOWN` consent is not consent.
   - [x] Validate referential integrity and flag orphan records.
-- [ ] **Apply cutoff / leakage controls**
-  - [ ] Define the cutoff: **1 January 2026 00:00 Asia/Kolkata** for all model/feature inputs.
-  - [ ] Exclude/ignore post-cutoff information from features; keep 553 `UNKNOWN_ASOF` post-cutoff status updates as unknown (do not guess).
-  - [ ] Add automated cutoff-leakage checks (tests/assertions) for feature-building pipelines.
-- [ ] **Define clocks and modes (foundational)**
-  - [ ] Model two clocks/modes: `SIMULATED` (business clock; historical lab experiment starts **5 Jan 2026**) and `LIVE_TEST` (actual provider/server timestamps).
-  - [ ] Ensure schema/design keeps `SIMULATED` and `LIVE_TEST` records separate in storage, queries, UI, and reporting.
-- [ ] **Build customer-level feature tables**
-  - [ ] Aggregate to customer grain before joining/counting (orders, lines, sessions, support, feedback, outreach, message history).
-  - [ ] Create cutoff-safe features: recency, purchase frequency, gross/retained value, category breadth/affinity, app/cart intent, contact history, service friction, declared preferences.
-  - [ ] Include registered customers with little/no recent activity.
-  - [ ] Document scaling/encoding choices for downstream clustering.
-  - [ ] Version the feature table (`feature_version`, build timestamp, cutoff, code revision/seed where relevant).
+- [x] **Apply cutoff / leakage controls**
+  - [x] Define the cutoff: **1 January 2026 00:00 Asia/Kolkata** for all model/feature inputs.
+  - [x] Exclude/ignore post-cutoff information from features; keep 553 `UNKNOWN_ASOF` post-cutoff status updates as unknown (do not guess).
+  - [x] Add automated cutoff-leakage checks (tests/assertions) for feature-building pipelines.
+- [x] **Define clocks and modes (foundational)**
+  - [x] Model two clocks/modes: `SIMULATED` (business clock; historical lab experiment starts **5 Jan 2026**) and `LIVE_TEST` (actual provider/server timestamps).
+  - [x] Ensure schema/design keeps `SIMULATED` and `LIVE_TEST` records separate in storage, queries, UI, and reporting.
+- [x] **Build customer-level feature tables**
+  - [x] Aggregate to customer grain before joining/counting (orders, lines, sessions, support, feedback, outreach, message history).
+  - [x] Create cutoff-safe features: recency, purchase frequency, gross/retained value, category breadth/affinity, app/cart intent, contact history, service friction, declared preferences.
+  - [x] Include registered customers with little/no recent activity.
+  - [x] Document scaling/encoding choices for downstream clustering.
+  - [x] Version the feature table (`feature_version`, build timestamp, cutoff, code revision/seed where relevant).
   - **Feature rules (agreed):**
     - All 5,200 registered customers get one row, including those with no orders.
     - Order counts, recency and ordered value exclude `CANCELLED` orders.
     - Value kept counts only `DELIVERED` orders; `RETURNED` and `UNKNOWN_ASOF` orders are not counted.
     - A customer with no orders has empty days-since-last-order and zero counts and values.
     - Each table is summarised per customer before joining.
-- [ ] **Set cross-cutting foundations**
-  - [ ] Define core IDs: customer, campaign, experiment, arm assignment, message attempt, event, trace/run.
-  - [ ] Draft event/state model covering: draft vs approved, assigned vs sent, provider accepted vs delivered, open vs click/reply, purchase vs retained purchase, synthetic vs live, test vs rollout, numerical leader vs supported winner.
-  - [ ] Plan durable storage for immutable message/offer snapshots and idempotency keys (used in Phases 3-7).
-  - [ ] Create Postgres schemas (`source`, `features`, `segments`, `campaign`, `experiment`, `sim`, `delivery`, `audit`) and core tables with a `mode` column (`SIMULATED` / `LIVE_TEST` / `OFFLINE_SYNTHETIC`). Control outcomes key on **assignment**, not delivery.
-  - [ ] Add audit/trace-id conventions and the cost ledger tables (`audit.tool_cost_ledger`, `audit.model_usage`) matching `reference/templates/tool_cost_ledger.csv` and `model_usage.csv` (provider, request count, tokens/size, latency, status, retries, cost).
-  - [ ] Stub the minimal auth layer (JWT + roles viewer/analyst/manager/approver) and the `eligibility()` interface so later phases plug into them.
-  - [ ] Verify one real OpenAI call works end to end and is logged in `audit.model_usage` (derisk the LLM requirement early).
-  - [ ] Decide and register the primary metric: **retained contribution per customer**; companion: retained purchase per customer.
+- [x] **Set cross-cutting foundations**
+  - [x] Define core IDs: customer, campaign, experiment, arm assignment, message attempt, event, trace/run.
+  - [x] Draft event/state model covering: draft vs approved, assigned vs sent, provider accepted vs delivered, open vs click/reply, purchase vs retained purchase, synthetic vs live, test vs rollout, numerical leader vs supported winner.
+  - [x] Plan durable storage for immutable message/offer snapshots and idempotency keys (used in Phases 3-7).
+  - [x] Create Postgres schemas (`source`, `features`, `segments`, `campaign`, `experiment`, `sim`, `delivery`, `audit`) and core tables with a `mode` column (`SIMULATED` / `LIVE_TEST` / `OFFLINE_SYNTHETIC`). Control outcomes key on **assignment**, not delivery.
+  - [x] Add audit/trace-id conventions and the cost ledger tables (`audit.tool_cost_ledger`, `audit.model_usage`) matching `reference/templates/tool_cost_ledger.csv` and `model_usage.csv` (provider, request count, tokens/size, latency, status, retries, cost).
+  - [x] Stub the minimal auth layer (JWT + roles viewer/analyst/manager/approver) and the `eligibility()` interface so later phases plug into them.
+  - [x] Verify one real OpenAI call works end to end and is logged in `audit.model_usage` (derisk the LLM requirement early).
+  - [x] Decide and register the primary metric: **retained contribution per customer**; companion: retained purchase per customer.
 
 ## Deliverables
 - `evidence/data_audit.md` (or equivalent) with reproducible counts/findings.

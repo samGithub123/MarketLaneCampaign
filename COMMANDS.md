@@ -3,38 +3,24 @@
 All commands are for **PowerShell**, run from the project root (`MarketLaneCampaign/`) unless a block changes folder.
 They call the project's own Python (`codebase\backend\.venv`), so no activation is needed.
 
-## First-time setup (once per machine)
+- [Every phase](#every-phase): the commands you use daily
+- [Phase 1](#phase-1--data-understanding--preparation): setup, data, checks
+- [Phases 2 to 9](#phases-2-to-9)
 
-Needs Python 3.11, Node 20+, PostgreSQL 18 and Git.
+---
 
-```powershell
-# 1. Create the database in pgAdmin:  CREATE DATABASE marketlane_db;
+## Every phase
 
-# 2. Configuration, then edit codebase\.env with your database password and keys
-copy codebase\.env.example codebase\.env
-
-# 3. Python environment
-python -m venv codebase\backend\.venv
-codebase\backend\.venv\Scripts\python -m pip install --default-timeout 90 -r codebase\backend\requirements.txt
-
-# 4. Load the source data and create the schemas (a few minutes the first time)
-codebase\backend\.venv\Scripts\python database\apply_migrations.py
-```
-
-In `DATABASE_URL`, write `@` in the password as `%40` and `#` as `%23`.
-Do not run `copy` again if `codebase\.env` already exists: it overwrites your settings.
-
-## Database
+### Database
 
 | Task | Command |
 |---|---|
 | Show applied and pending SQL files (changes nothing) | `codebase\backend\.venv\Scripts\python database\apply_migrations.py --status` |
 | Apply new SQL files (applied ones are skipped) | `codebase\backend\.venv\Scripts\python database\apply_migrations.py` |
-| Regenerate `evidence\data_audit.md` | `codebase\backend\.venv\Scripts\python database\audit\build_report.py` |
 
 Never edit a SQL file under `database\source\` or `database\migrations\` after it has been applied. Add a new numbered file in `database\migrations\`.
 
-## Run the application
+### Run the application
 
 API (stop with `Ctrl+C`):
 
@@ -56,18 +42,15 @@ npm run dev
 
 - Page: http://localhost:3000
 
-## Checks (pgAdmin Query Tool)
+### All tests
 
-```sql
--- 24 source tables
-SELECT count(*) FROM information_schema.tables
-WHERE table_schema = 'source' AND table_type = 'BASE TABLE';
+From `codebase\backend` (needs the database):
 
--- Source data is read-only: this must fail with an error
-UPDATE source.customers SET city = city WHERE false;
+```powershell
+.venv\Scripts\python -m pytest -v
 ```
 
-## Git
+### Git
 
 ```powershell
 git status          # .env and .venv must not be listed
@@ -76,6 +59,90 @@ git commit -m "Phase N activity M: what changed"
 git push
 ```
 
+---
+
+## Phase 1 — Data Understanding & Preparation
+
+### 1. First-time setup (once per machine)
+
+Needs Python 3.11, Node 20+, PostgreSQL 18 and Git.
+
+```powershell
+# 1. Create the database in pgAdmin:  CREATE DATABASE marketlane_db;
+
+# 2. Configuration, then edit codebase\.env: DATABASE_URL (your password),
+#    JWT_SECRET (any long random text) and OPENAI_API_KEY
+copy codebase\.env.example codebase\.env
+
+# 3. Python environment
+python -m venv codebase\backend\.venv
+codebase\backend\.venv\Scripts\python -m pip install --default-timeout 90 -r codebase\backend\requirements.txt
+
+# 4. Load the source data and create the schemas (a few minutes the first time)
+codebase\backend\.venv\Scripts\python database\apply_migrations.py
+```
+
+In `DATABASE_URL`, write `@` in the password as `%40` and `#` as `%23`.
+Do not run `copy` again if `codebase\.env` already exists: it overwrites your settings.
+
+### 2. Data audit
+
+Regenerate `evidence\data_audit.md`:
+
+```powershell
+codebase\backend\.venv\Scripts\python database\audit\build_report.py
+```
+
+### 3. Data checks (pgAdmin Query Tool)
+
+```sql
+-- 24 source tables
+SELECT count(*) FROM information_schema.tables
+WHERE table_schema = 'source' AND table_type = 'BASE TABLE';
+
+-- Source data is read-only: this must fail with an error
+UPDATE source.customers SET city = city WHERE false;
+
+-- Duplicate sessions removed: 149218 rows become 148846
+SELECT (SELECT count(*) FROM source.app_sessions)  AS raw_rows,
+       (SELECT count(*) FROM features.v_sessions)  AS clean_rows;
+
+-- One feature row per customer: 5200
+SELECT count(*) FROM features.customer_features_v1;
+```
+
+### 4. Leakage test
+
+From `codebase\backend`. The second command saves the result as evidence:
+
+```powershell
+.venv\Scripts\python -m pytest tests\test_cutoff.py -v
+.venv\Scripts\python -m pytest tests\test_cutoff.py -v | Out-File -Encoding utf8 ..\..\evidence\cutoff_test_output.txt
+```
+
+### 5. OpenAI call
+
+From `codebase\backend` (one real call, uses your key):
+
+```powershell
+.venv\Scripts\python -m app.modules.assistant.verify_openai
+```
+
+See the logged calls (pgAdmin):
+
+```sql
+SELECT * FROM audit.model_usage;
+```
+
+A Windows variable named `OPENAI_API_KEY` overrides `codebase\.env`. If `echo $env:OPENAI_API_KEY`
+shows a value you do not want used, run `Remove-Item Env:OPENAI_API_KEY` (this terminal only).
+
+---
+
+## Phases 2 to 9
+
+Each phase gets its own section here when its first command is added.
+
 ## Keeping this file current
 
-Add each new script or command here in the phase that introduces it.
+Add each new script or command under the phase that introduces it. Put it in [Every phase](#every-phase) only if it is used throughout.
