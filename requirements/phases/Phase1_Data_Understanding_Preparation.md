@@ -10,7 +10,7 @@ Build a trustworthy, reproducible data foundation for MarketLane Campaign Lab: u
 
 ## Stack & Code Location
 - PostgreSQL 18 (local). All SQL lives in `database/`: `source/` (original tables + seed, loaded into schema `source`, read-only) and `migrations/` (numbered application changes). Applied by `database/apply_migrations.py`, which skips files already applied. No CSV is used.
-- Feature builder: `codebase/backend/app/modules/analytics/features.py` (pandas, SQL aggregation at the correct grain).
+- Feature builder: `database/migrations/006_customer_features_v1.sql` (SQL only; aggregates each table to customer grain before joining, into `features.customer_features_v1`).
 - Audit script: `database/audit/*.sql` queries, run by `database/audit/build_report.py` → `evidence/data_audit.md`; ER diagram in `evidence/er_diagram.md`.
 
 ## Scenarios Owned
