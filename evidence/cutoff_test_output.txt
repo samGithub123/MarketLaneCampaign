@@ -1,0 +1,14 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0 -- D:\Project\IITMTraining\iitm-agentic-ai-training\exercises\MarketLaneCampaign\codebase\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Project\IITMTraining\iitm-agentic-ai-training\exercises\MarketLaneCampaign\codebase\backend
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/test_cutoff.py::test_cutoff_is_1_january_2026 PASSED               [ 33%]
+tests/test_cutoff.py::test_no_feature_data_from_after_the_cutoff PASSED  [ 66%]
+tests/test_cutoff.py::test_the_check_detects_a_leak PASSED               [100%]
+
+============================= 3 passed in 13.07s ==============================

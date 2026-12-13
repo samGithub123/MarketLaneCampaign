@@ -38,3 +38,14 @@ Rules for each customer feature are recorded in the feature dictionary when the 
 - 27 foreign keys are enforced by the database, so no orphan records exist for them.
 - The 7 further checks in `database/audit/07_consistency.sql` all return 0.
 - `campaign_policies.source_doc_id` has no foreign key; checked, none missing.
+
+## 5. Cutoff
+- Features use only what was known before 2026-01-01 00:00 Asia/Kolkata.
+- They read from the views in `features`; a status not known by then stays `UNKNOWN_ASOF`.
+- Checked by `codebase/backend/tests/test_cutoff.py`.
+
+## 6. Modes and clocks
+- `SIMULATED`: business clock, experiment starts 2026-01-05 10:00.
+- `LIVE_TEST`: real server and provider timestamps.
+- `OFFLINE_SYNTHETIC`: supplied campaign history.
+- Every event record carries one mode. Simulated events go in schema `sim`, live sends in `delivery`, and results are never combined.
