@@ -15,7 +15,7 @@ Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [re
 | # | Phase | Status |
 |---|---|---|
 | 1 | [Data understanding and preparation](requirements/phases/Phase1_Data_Understanding_Preparation.md) | In progress |
-| 2 | [Customer segmentation](requirements/phases/Phase2_Customer_Segmentation.md) | Not started |
+| 2 | [Customer segmentation](requirements/phases/Phase2_Customer_Segmentation.md) | Done |
 | 3 | [Campaign management](requirements/phases/Phase3_Campaign_Management.md) | Not started |
 | 4 | [Experiment engine](requirements/phases/Phase4_Experiment_Engine.md) | Not started |
 | 5 | [Response simulator](requirements/phases/Phase5_Response_Simulator.md) | Not started |
@@ -32,7 +32,7 @@ Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [re
 | [database/](database/) | All SQL: source tables and seed data, numbered migrations, `apply_migrations.py`, data audit queries (`audit/`) |
 | [codebase/](codebase/) | Application skeleton: backend, worker, simulator, frontend |
 | [reference/](reference/) | Read-only guides, rules, edge-case scenarios, evidence templates |
-| [evidence/](evidence/) | [Data audit](evidence/data_audit.md), [ER diagram](evidence/er_diagram.md); later: frozen plans, scenario results, traces, cost ledgers, redacted proof |
+| [evidence/](evidence/) | [Data audit](evidence/data_audit.md), [ER diagram](evidence/er_diagram.md), [customer groups](evidence/cluster_profiles.md), [scenario results](evidence/scenario_results.csv); later: frozen plans, scenario results, traces, cost ledgers, redacted proof |
 
 ## Get started
 1. Read [requirements/Project_Requirements.md](requirements/Project_Requirements.md).

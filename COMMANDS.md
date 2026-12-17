@@ -5,7 +5,8 @@ They call the project's own Python (`codebase\backend\.venv`), so no activation 
 
 - [Every phase](#every-phase): the commands you use daily
 - [Phase 1](#phase-1--data-understanding--preparation): setup, data, checks
-- [Phases 2 to 9](#phases-2-to-9)
+- [Phase 2](#phase-2--customer-segmentation): grouping customers
+- [Phases 3 to 9](#phases-3-to-9)
 
 ---
 
@@ -139,7 +140,23 @@ shows a value you do not want used, run `Remove-Item Env:OPENAI_API_KEY` (this t
 
 ---
 
-## Phases 2 to 9
+## Phase 2 — Customer Segmentation
+
+From `codebase\backend`, in this order. Migration `010` must be applied first.
+
+| Step | Command | Writes |
+|---|---|---|
+| 1. Prepare inputs | `.venv\Scripts\python -m app.modules.analytics.clustering` | screen only |
+| 2. Compare group counts | `.venv\Scripts\python -m app.modules.analytics.choose_k` | `evidence\k_comparison.md` |
+| 3. Count testable customers | `.venv\Scripts\python -m app.modules.analytics.group_sizes` | `evidence\group_sizes.md` |
+| 4. Save the groups | `.venv\Scripts\python -m app.modules.analytics.save_clusters` | `segments` tables |
+| 5. Name and describe | `.venv\Scripts\python -m app.modules.analytics.profiling` | `evidence\cluster_profiles.md` and `.csv` |
+
+To see the results, start the API and the frontend ([Every phase](#every-phase)), then open http://localhost:3000/segments. The raw data is at http://localhost:8000/segments.
+
+---
+
+## Phases 3 to 9
 
 Each phase gets its own section here when its first command is added.
 

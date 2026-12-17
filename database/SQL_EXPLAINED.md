@@ -3,6 +3,7 @@
 The files in `source/` and `migrations/` have no line comments added here, on purpose.
 `apply_migrations.py` stores a fingerprint of each file and stops if an applied file changes, even by a comment.
 This page explains them instead.
+Migration 010 and later carry their own comments, so they are not repeated here.
 
 ## Source files (`source/`)
 

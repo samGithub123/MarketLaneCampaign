@@ -1,5 +1,15 @@
+// Next.js link that changes page without a full reload
+import Link from "next/link";
+
 // The home page, shown at /
 export default function Home() {
-  // A placeholder heading for now
-  return <h1>MarketLane Campaign Lab</h1>;
+  // The title and a link to each page built so far
+  return (
+    <main>
+      <h1>MarketLane Campaign Lab</h1>
+      <p>
+        <Link href="/segments">Customer segments</Link>
+      </p>
+    </main>
+  );
 }

@@ -12,7 +12,7 @@ codebase/
 ```
 All SQL (source data, migrations and audit queries) is in [`../database/`](../database/). Run commands: [`../COMMANDS.md`](../COMMANDS.md).
 
-**Built so far:** `GET /health` (API and database connectivity).
+**Built so far:** `GET /health` (API and database connectivity); customer segmentation (`app/modules/analytics/`), `GET /segments` and the Segments page at `/segments`.
 
 ## Prerequisites
 Python 3.11, Node 20+, local PostgreSQL 18, Git.
