@@ -10,6 +10,9 @@ export default function Home() {
       <p>
         <Link href="/segments">Customer segments</Link>
       </p>
+      <p>
+        <Link href="/campaigns">Campaigns</Link>
+      </p>
     </main>
   );
 }

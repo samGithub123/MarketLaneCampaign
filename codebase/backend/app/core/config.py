@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     # A login token stops working after this many minutes
     jwt_expire_minutes: int = 60
 
+    # Passwords for the four demo users (set in .env; used only by create_demo_users)
+    demo_viewer_password: str = ""
+    demo_analyst_password: str = ""
+    demo_manager_password: str = ""
+    demo_approver_password: str = ""
+
     # OpenAI key; empty means AI calls are not available
     openai_api_key: str = ""
     # OpenAI model to call

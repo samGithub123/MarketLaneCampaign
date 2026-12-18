@@ -6,7 +6,8 @@ They call the project's own Python (`codebase\backend\.venv`), so no activation 
 - [Every phase](#every-phase): the commands you use daily
 - [Phase 1](#phase-1--data-understanding--preparation): setup, data, checks
 - [Phase 2](#phase-2--customer-segmentation): grouping customers
-- [Phases 3 to 9](#phases-3-to-9)
+- [Phase 3](#phase-3--campaign-management): consent, offers, approval, Campaigns page
+- [Phases 4 to 9](#phases-4-to-9)
 
 ---
 
@@ -156,7 +157,31 @@ To see the results, start the API and the frontend ([Every phase](#every-phase))
 
 ---
 
-## Phases 3 to 9
+## Phase 3 · Campaign management
+
+Run from the project root unless noted. `PY` is `codebase\backend\.venv\Scripts\python`.
+
+```powershell
+# 1. Apply the new tables (migrations 011 to 015)
+codebase\backend\.venv\Scripts\python database\apply_migrations.py
+
+# 2. Set DEMO_VIEWER_PASSWORD, DEMO_ANALYST_PASSWORD, DEMO_MANAGER_PASSWORD,
+#    DEMO_APPROVER_PASSWORD in codebase\.env (8+ characters each), then create the users
+cd codebase\backend
+.venv\Scripts\python -m app.core.create_demo_users
+
+# 3. Generate the Phase 3 evidence files (rolled back; saves nothing in the database)
+.venv\Scripts\python -m app.modules.campaign_evidence
+
+# 4. Run all tests (expected: 127 passed)
+.venv\Scripts\python -m pytest -q
+```
+
+Campaigns page: start the API (`.venv\Scripts\python -m uvicorn app.main:app --port 8000`) and the frontend (`cd codebase\frontend; npm run dev`), then open http://localhost:3000/campaigns and sign in with a demo user.
+
+---
+
+## Phases 4 to 9
 
 Each phase gets its own section here when its first command is added.
 

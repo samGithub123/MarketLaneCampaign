@@ -1,13 +1,24 @@
 """FastAPI entry point. Run from codebase/backend:  uvicorn app.main:app --reload --port 8000"""
 # The web framework
 from fastapi import FastAPI
+# Lets the web page on another port call this API
+from fastapi.middleware.cors import CORSMiddleware
 
-# The files that define the /health and /segments routes
-from app.routers import health, segments
+# The files that define the /health, /segments, /auth and /campaigns routes
+from app.routers import auth, campaigns, health, segments
 
 # Create the API application
 app = FastAPI(title="MarketLane Campaign Lab")
+# Only the local web page may call the API from a browser
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+                   allow_methods=["*"], allow_headers=["Authorization", "Content-Type"])
 # Add the health route to it
 app.include_router(health.router)
 # Add the customer groups route
 app.include_router(segments.router)
+# Add sign-in and who-am-I
+app.include_router(auth.router)
+# Add the campaign workspace
+app.include_router(campaigns.router)
+# Add the offer list
+app.include_router(campaigns.offers_router)

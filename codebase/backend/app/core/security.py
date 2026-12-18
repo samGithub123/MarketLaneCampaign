@@ -1,6 +1,6 @@
 """Login tokens and role checks. The server decides what a user may do, never the browser.
 
-Phase 1 placeholder: there is no user table or login page yet (Phase 3).
+Every refusal is written to audit.trace_log with a trace ID, which is also shown to the caller.
 """
 # Date and time tools, for token expiry
 from datetime import datetime, timedelta, timezone
@@ -9,11 +9,13 @@ from enum import Enum
 
 # PyJWT: creates and checks signed tokens
 import jwt
-# FastAPI helpers: dependencies, errors and status codes
-from fastapi import Depends, HTTPException, status
+# FastAPI helpers: dependencies, errors, the request and status codes
+from fastapi import Depends, HTTPException, Request, status
 # Reads the "Authorization: Bearer <token>" header of a request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+# Writes the refusal to the audit log
+from app.core.audit import record
 # Secret, algorithm and lifetime come from the settings
 from app.core.config import settings
 
@@ -30,7 +32,6 @@ class Role(str, Enum):
 bearer = HTTPBearer(auto_error=False)
 
 
-# Make a signed token for a user and role
 def create_token(user_id: str, role: Role) -> str:
     # Expiry = now (UTC) plus the configured minutes
     expires = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
@@ -40,36 +41,38 @@ def create_token(user_id: str, role: Role) -> str:
     return jwt.encode(claims, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
-# Find out who is calling, from the token on the request
-def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
-    # No token was sent
+def refuse(request: Request, code: int, message: str, reason: str, user: dict | None = None):
+    """Log the refusal, then answer with an error that includes the trace ID."""
+    trace_id = record(
+        action=f"{request.method} {request.url.path}", outcome="BLOCKED", reason_code=reason,
+        actor_id=user["user_id"] if user else None, actor_role=user["role"].value if user else None)
+    raise HTTPException(code, f"{message} (trace {trace_id})")
+
+
+def current_user(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
+    # Find out who is calling, from the token on the request
     if credentials is None:
-        # Answer 401: not logged in
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not logged in")
-    # Try to read the token
+        # No token was sent
+        refuse(request, status.HTTP_401_UNAUTHORIZED, "Not logged in", "NOT_LOGGED_IN")
     try:
         # Check the signature and expiry, then open the contents
         claims = jwt.decode(credentials.credentials, settings.jwt_secret,
-                            # Accept only the configured signing method
                             algorithms=[settings.jwt_algorithm])
         # Give back the user ID and role
         return {"user_id": claims["sub"], "role": Role(claims["role"])}
-    # Bad signature, expired, missing field or unknown role
     except (jwt.PyJWTError, KeyError, ValueError):
-        # Answer 401: token not accepted
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired token")
+        # Bad signature, expired, missing field or unknown role
+        refuse(request, status.HTTP_401_UNAUTHORIZED, "Invalid or expired token", "INVALID_TOKEN")
 
 
-# Build a check that lets only the listed roles through
 def require_roles(*allowed: Role):
-    """Use on every route that changes something. Phase 3 also logs refusals to audit.trace_log."""
+    """Use on every route that changes something."""
 
     # The check itself; it first identifies the caller
-    def check(user: dict = Depends(current_user)) -> dict:
+    def check(request: Request, user: dict = Depends(current_user)) -> dict:
         # The caller's role is not on the list
         if user["role"] not in allowed:
-            # Answer 403: logged in but not allowed
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "Your role may not do this")
+            refuse(request, status.HTTP_403_FORBIDDEN, "Your role may not do this", "ROLE_NOT_ALLOWED", user)
         # Allowed: pass the user on to the route
         return user
 

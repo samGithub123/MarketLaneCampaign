@@ -6,6 +6,10 @@ from datetime import datetime
 from fastapi import Depends, FastAPI
 # A fake browser that calls the app without starting a server
 from fastapi.testclient import TestClient
+# Used to clean up the audit rows these tests create
+import pytest
+from sqlalchemy import text
+from app.db.session import engine
 
 # The role code being tested
 from app.core.security import Role, create_token, require_roles
@@ -58,11 +62,19 @@ def test_approver_can_approve():
     assert call_as(create_token("u2", Role.APPROVER)) == 200
 
 
-# Test: eligibility refuses everyone for now
-def test_nobody_is_eligible_until_rules_exist():
-    # Ask about one customer at the experiment start time
-    result = eligibility("CU000001", "EMAIL", datetime(2026, 1, 5, 10, 0))
+# Test: an unknown customer is refused (the full rules are tested in test_eligibility.py)
+def test_unknown_customer_is_refused():
+    # Ask about a customer that does not exist, at the experiment start time
+    result = eligibility("NOT-A-CUSTOMER", "EMAIL", datetime(2026, 1, 5, 10, 0))
     # The answer is no
     assert result.allowed is False
     # And it gives a reason
     assert result.reasons
+
+
+@pytest.fixture(autouse=True)
+def clean_audit_rows():
+    """Refusals are logged for real, so remove the ones made by this file's demo route."""
+    yield
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM audit.trace_log WHERE action = 'POST /approve'"))
