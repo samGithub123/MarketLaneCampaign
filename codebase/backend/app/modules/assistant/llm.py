@@ -26,7 +26,7 @@ LOG_SQL = text("""
 
 
 # Send a prompt to OpenAI and return the reply text
-def ask(purpose: str, prompt: str, trace_id: str | None = None, max_tokens: int = 200) -> str:
+def ask(purpose: str, prompt: str, trace_id: str | None = None, max_tokens: int = 200, system: str | None = None) -> str:
     """Send one prompt and log tokens and latency. Cost stays empty until a dated price is applied."""
     # No key configured
     if not settings.openai_api_key:
@@ -49,8 +49,10 @@ def ask(purpose: str, prompt: str, trace_id: str | None = None, max_tokens: int 
         response = client.chat.completions.create(
             # Which model to use
             model=settings.openai_model,
-            # The prompt, sent as a user message
-            messages=[{"role": "user", "content": prompt}],
+            # Fixed rules go in the system message; the question or data goes in the user message
+            messages=([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}],
+            # 0 = as repeatable as the model allows
+            temperature=0,
             # Longest reply allowed, in tokens
             max_tokens=max_tokens,
         )

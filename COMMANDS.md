@@ -11,7 +11,8 @@ They call the project's own Python (`codebase\backend\.venv`), so no activation 
 - [Phase 5](#phase-5--response-simulator): simulation policy, saved experiments, simulated responses
 - [Phase 6](#phase-6--evaluation-and-decisions): results, verdicts, decision report
 - [Phase 7 · Approval and delivery](#phase-7--approval-and-delivery)
-- [Phases 8 and 9](#phases-8-and-9)
+- [Phase 8 · AI marketing assistant](#phase-8--ai-marketing-assistant)
+- [Phase 9](#phase-9)
 
 ---
 
@@ -272,7 +273,28 @@ Two-worker check (`python -m app.modules.delivery.concurrency_check`): it saves 
 
 ---
 
-## Phases 8 and 9
+## Phase 8 · AI marketing assistant
+
+Needs `OPENAI_API_KEY` in `codebase/.env`. Optional: `MAX_MODEL_CALLS_PER_DAY` (default 200).
+
+```powershell
+cd codebase\backend
+# 1. Check the key works
+.venv\Scripts\python -m app.modules.assistant.verify_openai
+# 2. Ask one question in the terminal (small cost)
+.venv\Scripts\python -m app.modules.assistant.ask "Which sends are pending?"
+# 3. The 20-question set: writes evidence/marketing_questions.md and evidence/model_usage.csv
+#    (first save the verdicts: Experiments page > Evaluate at maturity)
+.venv\Scripts\python -m app.modules.assistant.evaluate
+# 4. Run all tests (expected: 297 passed)
+.venv\Scripts\python -m pytest -q
+```
+
+Web page: start the API (port 8000) and `npm run dev` in `codebase/frontend`, then open http://localhost:3000/marketing-ai.
+
+---
+
+## Phase 9
 
 Each phase gets its own section here when its first command is added.
 
