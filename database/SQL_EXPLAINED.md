@@ -3,7 +3,7 @@
 The files in `source/` and `migrations/` have no line comments added here, on purpose.
 `apply_migrations.py` stores a fingerprint of each file and stops if an applied file changes, even by a comment.
 This page explains them instead.
-Migration 010 and later carry their own comments, so they are not repeated here.
+Migration 010 and later carry their own comments, so they are not repeated here. The two Phase 4 migrations (016 and 017) are summarised at the end of this page because they enforce the freeze-before-assignment rule.
 
 ## Source files (`source/`)
 
@@ -131,3 +131,30 @@ Builds one row per customer. `WITH name AS (...)` defines a temporary step used 
 | `CREATE TABLE experiment.metric_registry` | The list of measures every experiment is judged by |
 | `INSERT INTO ... VALUES` | Registers the primary measure, its companion and the guardrail |
 | `CREATE TRIGGER trg_immutable` | The measures cannot be edited afterwards |
+
+## 016_experiment_plans.sql
+
+| Code | What it does |
+|---|---|
+| `CREATE TABLE experiment.plans` | One row per version of an experiment's plan, written down before anyone is assigned |
+| `PRIMARY KEY (experiment_id, version)` | A change is a new version, never an edit |
+| `primary_metric ... REFERENCES experiment.metric_registry` | The measure must be one registered in migration 009 |
+| `split`, `seed` | The planned share per arm and the number that makes the random draw repeatable |
+| `practical_effect_inr`, `guardrail_inr`, `confidence_level`, `min_n_per_arm`, `srm_p_cutoff` | The decision thresholds, fixed in advance |
+| `purchase_window_days`, `maturity_days`, `starts_at`, `analysis_at` | The observation windows and the one fixed look at the results |
+| `population`, `bundle`, `plan_hash` | A fingerprint of who is in the experiment, the approved messages, and a hash of the whole plan set at the freeze |
+| `CHECK ((status = 'FROZEN') = (frozen_at ... IS NOT NULL))` | A frozen plan must say who froze it, when, and its hash |
+| `experiment.guard_plan()` and `trg_guard_plan` | A plan starts as a draft; a draft can be edited or deleted; a frozen plan can never be edited or deleted |
+| `experiment.require_frozen_plan()` and `trg_require_frozen_plan` | An assignment cannot be inserted unless that plan version is frozen |
+| `trg_immutable ON experiment.assignments` | A saved assignment can never be changed or removed |
+
+## 017_experiment_diagnostics.sql
+
+| Code | What it does |
+|---|---|
+| `CREATE TABLE experiment.diagnostics` | A permanent log of the experiment's health checks and looks at the results |
+| `kind` (`SRM`, `POWER`, `IDENTICAL_VARIANTS`, `PEEK`) | What was checked: split ratio, sample size, identical messages, or an early look |
+| `status` (`OK`, `FLAGGED`, `INTERIM`, `FINAL`) | The result; FLAGGED stops a winner being called, INTERIM marks an early look |
+| `details jsonb` | The numbers behind the result |
+| `FOREIGN KEY (experiment_id, experiment_version)` | Each row belongs to a real plan version |
+| `trg_immutable` | The log cannot be edited or deleted |
