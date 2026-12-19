@@ -124,6 +124,17 @@ def mark(conn, send_id: str, state: str, hold_reason: str | None = None, next_at
                       "WHERE send_id = :id"), {"s": state, "h": hold_reason, "n": next_attempt_at, "id": send_id})
 
 
+def money_committed(conn, provider) -> float:
+    """Money already spent, plus money reserved by sends whose provider call has not been recorded yet."""
+    # One worker at a time checks the budget, until its claim is saved (SC19)
+    conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('delivery-budget'))"))
+    spent = float(conn.execute(text("SELECT COALESCE(sum(cost_inr), 0) FROM delivery.attempts")).scalar_one())
+    # In flight (or left by a crash): marked ATTEMPTED with no record of that attempt yet
+    pending = conn.execute(text("SELECT count(*) FROM delivery.sends s WHERE s.state = 'ATTEMPTED' AND NOT EXISTS "
+                                "(SELECT 1 FROM delivery.attempts a WHERE a.send_id = s.send_id AND a.attempt_number = s.attempts)")).scalar_one()
+    return spent + pending * provider.cost_per_send_inr
+
+
 def claim_next(conn, provider, at: datetime, skip: set) -> dict | None:
     """Take one due send, check it again, and mark it ATTEMPTED. Returns None when nothing is due."""
     # SKIP LOCKED: two workers never take the same row
@@ -150,8 +161,7 @@ def claim_next(conn, provider, at: datetime, skip: set) -> dict | None:
         mark(conn, send.send_id, "QUEUED", "QUIET_HOURS", at + (allowed - local))
         return {"send_id": send.send_id, "state": "QUEUED", "reasons": ["QUIET_HOURS"]}
     # Budget: stay queued rather than overspend
-    spent = float(conn.execute(text("SELECT COALESCE(sum(cost_inr), 0) FROM delivery.attempts")).scalar_one())
-    if spent + provider.cost_per_send_inr > settings.max_demo_spend_inr:
+    if money_committed(conn, provider) + provider.cost_per_send_inr > settings.max_demo_spend_inr + 1e-9:
         mark(conn, send.send_id, "QUEUED", "BUDGET_EXHAUSTED")
         return {"send_id": send.send_id, "state": "QUEUED", "reasons": ["BUDGET_EXHAUSTED"]}
     conn.execute(text("UPDATE delivery.sends SET state = 'ATTEMPTED', attempts = attempts + 1, hold_reason = NULL WHERE send_id = :s"),

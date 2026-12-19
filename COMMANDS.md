@@ -10,7 +10,8 @@ They call the project's own Python (`codebase\backend\.venv`), so no activation 
 - [Phase 4](#phase-4--experiment-engine): frozen plan, random assignment, checks, Experiments page
 - [Phase 5](#phase-5--response-simulator): simulation policy, saved experiments, simulated responses
 - [Phase 6](#phase-6--evaluation-and-decisions): results, verdicts, decision report
-- [Phases 7 to 9](#phases-7-to-9)
+- [Phase 7 · Approval and delivery](#phase-7--approval-and-delivery)
+- [Phases 8 and 9](#phases-8-and-9)
 
 ---
 
@@ -240,7 +241,38 @@ Results page: open http://localhost:3000/experiments, sign in as analyst, manage
 
 ---
 
-## Phases 7 to 9
+## Phase 7 · Approval and delivery
+
+Settings in `codebase/.env`: `LIVE_RECIPIENT_ALLOWLIST`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` (16 letters, from Google Account > App passwords) and `PUBLIC_BASE_URL`.
+
+```powershell
+# 1. Apply migrations 020 and 021 from the project root
+codebase\backend\.venv\Scripts\python database\apply_migrations.py
+
+cd codebase\backend
+# 2. Register a person who has agreed (the address is typed in; it must be in the allowlist)
+.venv\Scripts\python -m app.modules.delivery.register_recipient
+# 3. Terminal A: the link pages only, never the main API
+.venv\Scripts\python -m uvicorn app.public_main:app --port 8001
+# 4. Terminal B, only when others must open the links: a public address for port 8001.
+#    Put the printed https address in PUBLIC_BASE_URL (for your own computer use http://localhost:8001)
+& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8001
+# 5. Terminal C: see what can be sent, ask for confirmation, send, and send anything still waiting
+.venv\Scripts\python -m app.modules.delivery.live list
+.venv\Scripts\python -m app.modules.delivery.live confirm <recipient_id>
+.venv\Scripts\python -m app.modules.delivery.live send <campaign_id> <recipient_id>
+.venv\Scripts\python -m app.modules.delivery.live run
+# 6. Write the evidence (sends no email)
+.venv\Scripts\python -m app.modules.delivery_evidence
+# 7. Run all tests (expected: 270 passed)
+.venv\Scripts\python -m pytest -q
+```
+
+Two-worker check (`python -m app.modules.delivery.concurrency_check`): it saves rows that cannot be deleted, so it runs only when `DATABASE_URL` points at a throw-away copy whose name ends in `test`.
+
+---
+
+## Phases 8 and 9
 
 Each phase gets its own section here when its first command is added.
 

@@ -179,3 +179,22 @@ Builds one row per customer. `WITH name AS (...)` defines a temporary step used 
 | `CREATE TABLE experiment.results` | Each variant's comparison with control |
 | `trg_immutable` | Verdicts and results can never be edited or deleted |
 
+## 020_live_recipients.sql
+
+| Code | What it does |
+|---|---|
+| `CREATE TABLE delivery.recipients` | Real people who may be emailed: alias, address, a fingerprint of the address (unique) and consent |
+| `CREATE TABLE delivery.personas` | Which customer groups a person stands in for; extra groups never make a second person |
+| `CREATE TABLE delivery.consent_log` with `trg_immutable` | A permanent history of every confirmation and opt-out |
+| `guard_recipient` trigger | Opting out cannot be undone, and an address cannot be changed |
+| `fk_sends_recipient` | A send can only point at a registered person |
+
+## 021_live_dispatch.sql
+
+| Code | What it does |
+|---|---|
+| `ALTER TABLE delivery.sends ADD COLUMN ...` | Which message, the route label, queue and retry times, attempt count, hold reason and the provider's receipt |
+| `routing` (`FIXTURE`, `SUPPORTED_WINNER`) | A test route is never presented as a proven winner |
+| `CREATE TABLE delivery.attempts` | One row per provider call: outcome, error code, latency and cost |
+| `UNIQUE (send_id, attempt_number)` | The same attempt cannot be recorded twice |
+| `trg_immutable` | Attempts can never be edited or deleted |

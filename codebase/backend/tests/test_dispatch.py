@@ -149,6 +149,17 @@ def test_sc23_an_exhausted_budget_keeps_the_message_queued(conn, monkeypatch):
     assert provider.sent == [] and state(conn, send["send_id"]) == ("QUEUED", "BUDGET_EXHAUSTED", 0)
 
 
+def test_sc19_a_send_in_flight_already_counts_against_the_budget(conn, monkeypatch):
+    who, _, _ = queued(conn)
+    dispatch.enqueue(conn, approved_campaign(), "A", who, "t", NOON)
+    provider = FixtureProvider()
+    # Money for exactly one message
+    monkeypatch.setattr(settings, "max_demo_spend_inr", provider.cost_per_send_inr)
+    # The first is claimed but its answer is not recorded yet, as with a second worker running at the same time
+    assert dispatch.claim_next(conn, provider, NOON, set())["state"] == "ATTEMPTED"
+    assert dispatch.claim_next(conn, provider, NOON, set())["reasons"] == ["BUDGET_EXHAUSTED"]
+
+
 def test_the_weekly_cap_counts_across_campaigns(conn):
     who = peer(conn)
     first, second, third = approved_campaign(), approved_campaign(), approved_campaign()
