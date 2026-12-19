@@ -159,7 +159,9 @@ The planning rule (100 per arm, based on purchase rate) was too weak for a money
 
 ## 6. Guardrails, failures and replay
 
-All 24 required cases are recorded as PASS, each with its limits, in `evidence/scenario_results.csv`. 301 automated tests pass on a copy of the database.
+All 24 required cases are recorded as PASS, each with its limits, in `evidence/scenario_results.csv`. 302 automated tests pass.
+
+**Clean start rehearsed:** the submission ZIP was unpacked, installed into a new environment and loaded into an empty database. All tests passed, the website built, and the results and decision files came out identical to the submitted ones.
 
 | Risk | What the system does | Cases |
 |---|---|---|

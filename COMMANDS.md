@@ -308,16 +308,23 @@ cd codebase\backend
 .venv\Scripts\python -m app.modules.assistant.compare_local llama3.2
 # Cost ledger and projections: evidence/tool_cost_ledger.csv and cost_report.md
 .venv\Scripts\python -m app.modules.cost_report
-# All tests (expected: 301 passed)
+# All tests (expected: 302 passed)
 .venv\Scripts\python -m pytest -q
 ```
 
 Delivery status page: http://localhost:3000/delivery (sign in on the Campaigns page first).
 
-**Rebuild the PDF report** (from the project root, with the system Python, not the backend environment; needs `markdown`, `matplotlib`, `pymupdf` and Microsoft Edge). Edit `report/report.md`, then:
+**Rebuild the PDF report** (from the project root; needs Microsoft Edge and a `python` with `markdown`, `matplotlib` and `pymupdf`, such as the course repository's top-level `.venv`, not the backend environment). Edit `report/report.md`, then:
 
 ```powershell
 python report\build_report.py "Your Team Name"    # writes approach_and_results.pdf
+```
+
+**Submission ZIP** (rebuild the PDF first, with the same name). The builder stops if a secret value, a recipient address or your email is in the files or in git history, if a deliverable is missing or if a link is broken:
+
+```powershell
+python report\build_report.py "Your Team Name"
+codebase\backend\.venv\Scripts\python tools\build_submission.py "Your Team Name"    # writes dist\..._Submission.zip
 ```
 
 Each phase gets its own section here when its first command is added.

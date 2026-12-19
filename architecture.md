@@ -149,7 +149,9 @@ Prompts are versioned files; calls are logged in `audit.model_usage`. The check 
 
 ## Deployment, observability and costs
 
-**Clean start:** create `marketlane_db`; copy `.env.example`; install `requirements.txt` in a virtual environment; `python database/apply_migrations.py`; create demo users; start the API, link pages and website. Full commands: [COMMANDS.md](COMMANDS.md). Versions are pinned (`requirements.txt`, `package-lock.json`).
+**Clean start:** create `marketlane_db`; copy `.env.example`; install `requirements.txt` in a virtual environment; `python database/apply_migrations.py`; create demo users; build the groups, experiments, simulated responses and verdicts; start the API and website ([codebase/README.md](codebase/README.md)). Versions are locked (`requirements.lock.txt`, `package-lock.json`).
+
+**Rehearsed on 19 December 2026** from the extracted submission ZIP, with a new Python environment and an empty database: 302 tests passed, the website built, and `experiment_results.csv` and `decision_report.md` came out identical to the submitted files. The setup script reuses the recorded campaign IDs because the arm draw includes the experiment ID; campaigns created by people get random IDs.
 
 **Modes:** fixture (pretend provider, tests), local (database, simulator), live (Gmail, OpenAI).
 
@@ -166,7 +168,7 @@ Prompts are versioned files; calls are logged in `audit.model_usage`. The check 
 
 ## Validation evidence and remaining risks
 
-- **Tests:** 301 automated tests passed, run on a copy of the database. Scenario tests are spread across the test files and mapped per scenario.
+- **Tests:** 302 automated tests passed, on a copy of the database and on a clean install. Scenario tests are spread across the test files and mapped per scenario.
 - **Scenarios:** SC01–SC24 recorded in [scenario_results.csv](evidence/scenario_results.csv) with limits.
 - **Changed inputs:** seed, uplift, fatigue (simulation); stock, budget, offer and metric values (tests).
 
