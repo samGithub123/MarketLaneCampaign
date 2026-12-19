@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 # Tables that fill up when the app is used for real. Tests must not depend on what is in them.
 SAVED_WORK = [
+    "delivery.attempts", "delivery.events", "delivery.sends", "delivery.personas", "delivery.consent_log", "delivery.recipients",
     "experiment.results", "experiment.decisions", "sim.events", "sim.runs", "experiment.diagnostics", "experiment.assignments", "experiment.plans",
     "campaign.audience_rechecks", "campaign.budget_commitments", "campaign.audience", "campaign.approvals",
     "campaign.variants", "campaign.message_snapshots", "campaign.contact_reservations", "campaign.campaigns",

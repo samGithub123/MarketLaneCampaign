@@ -99,6 +99,9 @@ def test_live_record_cannot_enter_simulated_events(conn):
 def test_same_send_cannot_be_created_twice(conn):
     # A send needs a message snapshot
     add_snapshot(conn)
+    # And, since Phase 7, a registered recipient (a made-up one, inside this rolled-back transaction)
+    run(conn, "INSERT INTO delivery.recipients (recipient_id, alias, destination, destination_hash, registered_by, trace_id) "
+              "VALUES ('T-R1', 'Test person', 'person@college.edu', 'hash-t-r1', 'manager', 't1')")
     # SQL with a placeholder for the send ID
     insert = ("INSERT INTO delivery.sends (send_id,idempotency_key,campaign_id,recipient_id,snapshot_id,trace_id) "
               # Both sends use the same idempotency key, KEY-1

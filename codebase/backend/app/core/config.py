@@ -34,5 +34,21 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
 
 
+# Real addresses that may receive LIVE_TEST email, separated by commas (set in .env only)
+    live_recipient_allowlist: str = ""
+    # Most times one send is tried before giving up
+    max_send_attempts: int = 3
+    # Sending stops when the recorded cost of attempts reaches this
+    max_demo_spend_inr: float = 500
+
+    # Gmail account that sends the live test emails, and its app password (not the normal password)
+    gmail_address: str = ""
+    gmail_app_password: str = ""
+    # Public address of the recipient link server, for example the tunnel URL
+    public_base_url: str = ""
+    # Confirm, click and checkout links stop working after this many hours
+    link_expire_hours: float = 72
+
+
 # Load the settings once; other files import this object
 settings = Settings()
