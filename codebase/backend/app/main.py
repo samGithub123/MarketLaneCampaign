@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 # The files that define the /health, /segments, /auth, /campaigns and /experiments routes
-from app.routers import assistant, auth, campaigns, decisions, experiments, health, segments
+from app.routers import assistant, auth, campaigns, decisions, delivery, experiments, health, segments
 
 # Create the API application
 app = FastAPI(title="MarketLane Campaign Lab")
@@ -26,5 +26,7 @@ app.include_router(campaigns.offers_router)
 app.include_router(decisions.router)
 # Add the read-only Marketing AI
 app.include_router(assistant.router)
+# Add the delivery status
+app.include_router(delivery.router)
 # Add the experiment workspace
 app.include_router(experiments.router)

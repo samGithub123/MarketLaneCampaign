@@ -19,6 +19,9 @@ export default function Home() {
       <p>
         <Link href="/marketing-ai">Marketing AI</Link>
       </p>
+      <p>
+        <Link href="/delivery">Delivery status</Link>
+      </p>
     </main>
   );
 }
