@@ -314,6 +314,12 @@ cd codebase\backend
 
 Delivery status page: http://localhost:3000/delivery (sign in on the Campaigns page first).
 
+**Rebuild the PDF report** (from the project root, with the system Python, not the backend environment; needs `markdown`, `matplotlib`, `pymupdf` and Microsoft Edge). Edit `report/report.md`, then:
+
+```powershell
+python report\build_report.py "Your Team Name"    # writes approach_and_results.pdf
+```
+
 Each phase gets its own section here when its first command is added.
 
 ## Keeping this file current
