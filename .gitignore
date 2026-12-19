@@ -29,3 +29,6 @@ runtime/
 # Private recipient data and raw provider proof (only redacted receipts may be committed)
 evidence/live_integration_receipts/raw/
 codebase/backend/recipients.local.json
+
+# The built submission ZIP
+dist/

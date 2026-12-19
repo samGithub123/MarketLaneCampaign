@@ -19,11 +19,26 @@ from app.core.security import Role, create_token
 from app.db.session import engine
 # The real application
 from app.main import app
+from app.routers import campaigns
 # Group names and the named grouping run
 from app.modules.analytics.profiling import NAMED_RUN, PROFILES
 
 # The four groups large enough to test (Browsers yet to buy is too small)
 TESTABLE_GROUPS = (1, 4, 3, 0)
+# The campaign IDs the submitted results were produced with, per group. The arm draw is a hash that includes
+# the experiment ID, so a fresh database needs the same IDs to give the same arms, outcomes and verdicts.
+RECORDED_IDS = {1: "CMP-a2f4ca7e", 4: "CMP-6e8277c7", 3: "CMP-2f6dbbe7", 0: "CMP-a8fb7ff1"}
+
+
+@contextmanager
+def recorded_id(cluster_id: int):
+    """The next campaign created gets this group's recorded ID. Put back to random afterwards."""
+    usual = campaigns.new_campaign_id
+    campaigns.new_campaign_id = lambda: RECORDED_IDS[cluster_id]
+    try:
+        yield
+    finally:
+        campaigns.new_campaign_id = usual
 
 
 @contextmanager
@@ -59,7 +74,8 @@ def ensure_experiment(client, cluster_id: int, reader=own_reader) -> str:
         found = conn.execute(text("SELECT campaign_id, status FROM campaign.campaigns WHERE name = :n ORDER BY created_at LIMIT 1"),
                              {"n": name}).first()
     if found is None:
-        made = call(client, "post", "/campaigns", Role.MANAGER, {"name": name, "cluster_id": cluster_id, "channel": "EMAIL"})
+        with recorded_id(cluster_id):
+            made = call(client, "post", "/campaigns", Role.MANAGER, {"name": name, "cluster_id": cluster_id, "channel": "EMAIL"})
         campaign_id, status = made["campaign_id"], "DRAFT"
     else:
         campaign_id, status = found.campaign_id, found.status

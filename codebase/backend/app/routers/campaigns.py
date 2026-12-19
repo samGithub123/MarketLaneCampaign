@@ -102,6 +102,11 @@ def list_campaigns(user: dict = Depends(current_user), conn=Depends(get_conn)):
     return [{**row, "group": profiling.PROFILES[row["cluster_id"]]["name"]} for row in rows]
 
 
+def new_campaign_id() -> str:
+    # Random. Only the lab setup script replaces this, to recreate the recorded experiments
+    return f"CMP-{uuid.uuid4().hex[:8]}"
+
+
 # Answer POST /campaigns
 @router.post("", status_code=201)
 def create_campaign(body: CampaignCreate, user: dict = Depends(require_roles(*EDITORS)), conn=Depends(get_tx)):
@@ -109,7 +114,7 @@ def create_campaign(body: CampaignCreate, user: dict = Depends(require_roles(*ED
     if body.cluster_id not in profiling.PROFILES:
         fail(422, "Unknown customer group", ["UNKNOWN_CLUSTER"])
     profile = profiling.PROFILES[body.cluster_id]
-    campaign_id, trace_id = f"CMP-{uuid.uuid4().hex[:8]}", new_trace_id()
+    campaign_id, trace_id = new_campaign_id(), new_trace_id()
     conn.execute(text(
         "INSERT INTO campaign.campaigns (campaign_id, name, cluster_run_id, cluster_id, hypothesis, channel, "
         "control_share, created_by, trace_id) VALUES (:id, :name, :run, :cluster, :hyp, :channel, :control, :by, :trace)"),

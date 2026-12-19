@@ -149,6 +149,8 @@ def main() -> None:
         document.save(OUTPUT, garbage=4, deflate=True)
         pages = document.page_count
         document.close()
+    # The submission builder checks this, so a PDF with the wrong name is never packed
+    (ROOT / "report" / "built_for.txt").write_text(team + "\n", encoding="utf-8")
     print(f"written {OUTPUT.name}: {pages} pages (team: {team})")
 
 
