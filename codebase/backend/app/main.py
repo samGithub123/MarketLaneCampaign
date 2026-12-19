@@ -4,8 +4,8 @@ from fastapi import FastAPI
 # Lets the web page on another port call this API
 from fastapi.middleware.cors import CORSMiddleware
 
-# The files that define the /health, /segments, /auth and /campaigns routes
-from app.routers import auth, campaigns, health, segments
+# The files that define the /health, /segments, /auth, /campaigns and /experiments routes
+from app.routers import auth, campaigns, experiments, health, segments
 
 # Create the API application
 app = FastAPI(title="MarketLane Campaign Lab")
@@ -22,3 +22,5 @@ app.include_router(auth.router)
 app.include_router(campaigns.router)
 # Add the offer list
 app.include_router(campaigns.offers_router)
+# Add the experiment workspace
+app.include_router(experiments.router)

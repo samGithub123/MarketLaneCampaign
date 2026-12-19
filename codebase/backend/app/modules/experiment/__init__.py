@@ -1,1 +1,1 @@
-"""Phases 4 and 6: experiment registration, allocation, evaluation, decisions."""
+"""Experiment engine: pre-registered plans (step 1), assignment, diagnostics."""

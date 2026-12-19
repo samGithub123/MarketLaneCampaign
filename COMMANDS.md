@@ -7,7 +7,8 @@ They call the project's own Python (`codebase\backend\.venv`), so no activation 
 - [Phase 1](#phase-1--data-understanding--preparation): setup, data, checks
 - [Phase 2](#phase-2--customer-segmentation): grouping customers
 - [Phase 3](#phase-3--campaign-management): consent, offers, approval, Campaigns page
-- [Phases 4 to 9](#phases-4-to-9)
+- [Phase 4](#phase-4--experiment-engine): frozen plan, random assignment, checks, Experiments page
+- [Phases 5 to 9](#phases-5-to-9)
 
 ---
 
@@ -181,7 +182,25 @@ Campaigns page: start the API (`.venv\Scripts\python -m uvicorn app.main:app --p
 
 ---
 
-## Phases 4 to 9
+## Phase 4 · Experiment engine
+
+```powershell
+# 1. Apply the new tables (migrations 016 and 017) from the project root
+codebase\backend\.venv\Scripts\python database\apply_migrations.py
+
+# 2. Generate the Phase 4 evidence files (everything is rolled back; nothing is saved)
+cd codebase\backend
+.venv\Scripts\python -m app.modules.experiment_evidence
+
+# 3. Run all tests (expected: 175 passed)
+.venv\Scripts\python -m pytest -q
+```
+
+Experiments page: start the API and the frontend as in Phase 3, then open http://localhost:3000/experiments. Sign in as the manager (approve a campaign on the Campaigns page first), create the plan, freeze it, then assign customers.
+
+---
+
+## Phases 5 to 9
 
 Each phase gets its own section here when its first command is added.
 

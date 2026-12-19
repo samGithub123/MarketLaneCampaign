@@ -13,6 +13,9 @@ export default function Home() {
       <p>
         <Link href="/campaigns">Campaigns</Link>
       </p>
+      <p>
+        <Link href="/experiments">Experiments</Link>
+      </p>
     </main>
   );
 }

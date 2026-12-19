@@ -42,6 +42,9 @@ def assert_rejected(conn, sql):
 
 # Helper: put one customer in the control group
 def add_control_customer(conn):
+    # These tests are about arms and modes, not plans. Phase 4 requires a frozen plan before any assignment,
+    # so switch that one rule off inside this rolled-back transaction (test_experiment_plans.py tests the rule itself)
+    run(conn, "ALTER TABLE experiment.assignments DISABLE TRIGGER trg_require_frozen_plan")
     # Insert the assignment row
     run(conn, "INSERT INTO experiment.assignments VALUES "
               # Values: IDs, version, customer, cluster, arm, seed, time, trace

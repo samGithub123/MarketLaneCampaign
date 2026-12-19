@@ -12,7 +12,7 @@ codebase/
 ```
 All SQL (source data, migrations and audit queries) is in [`../database/`](../database/). Run commands: [`../COMMANDS.md`](../COMMANDS.md).
 
-**Built so far:** `GET /health` (API and database connectivity); customer segmentation (`app/modules/analytics/`), `GET /segments` and the Segments page at `/segments`; consent, suppression, frequency-cap and quiet-hours checks (`app/modules/eligibility.py`); offer, stock, copy and budget checks (`offers.py`); campaigns, variants and approval (`campaign_flow.py`, `/campaigns` routes); sign-in with four roles (`/auth/login`); and the Campaigns page at `/campaigns`.
+**Built so far:** `GET /health` (API and database connectivity); customer segmentation (`app/modules/analytics/`), `GET /segments` and the Segments page at `/segments`; consent, suppression, frequency-cap and quiet-hours checks (`app/modules/eligibility.py`); offer, stock, copy and budget checks (`offers.py`); campaigns, variants and approval (`campaign_flow.py`, `/campaigns` routes); sign-in with four roles (`/auth/login`); and the Campaigns page at `/campaigns`; pre-registered experiment plans, seeded within-group assignment and health checks (`app/modules/experiment/`, `/experiments` routes) and the Experiments page at `/experiments`.
 
 ## Prerequisites
 Python 3.11, Node 20+, local PostgreSQL 18, Git.
