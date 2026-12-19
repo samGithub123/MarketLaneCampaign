@@ -1,6 +1,6 @@
 # MarketLane Campaign Lab — Implemented architecture
 
-Team: TEAM_NAME | Code revision: built on commit `3aacfe4` | Updated: 19 December 2026
+Team: TEAM_NAME | Code revision: built on commit `38cf5b5` | Updated: 19 December 2026
 
 Related: [product.md](product.md) · [approach_and_results.pdf](approach_and_results.pdf) · [COMMANDS.md](COMMANDS.md)
 
