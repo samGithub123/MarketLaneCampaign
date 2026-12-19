@@ -19,7 +19,7 @@
 |---|---|---|
 | 0:00–1:00 | [data_audit.md](data_audit.md), then /segments | The data problems found (duplicate sessions, leakage after the cutoff) and the five groups. Groups overlap; separation is low. |
 | 1:00–2:00 | /campaigns, /experiments (open one plan) | Exclusion reasons, two approved messages, the frozen plan with control and an untouched pool. |
-| 2:00–4:00 | /experiments, Verdicts, "Evaluate at maturity" | All four are INCONCLUSIVE. The tests can detect INR 76–115, not INR 25, so no winner is forced. |
+| 2:00–4:00 | /experiments, Results, "Evaluate at maturity" | All four are INCONCLUSIVE. The tests can detect INR 76–115, not INR 25, so no winner is forced. |
 | 4:00–5:00 | Terminal 4: `... -m app.modules.delivery.live send CMP-6e8277c7 RCP-10cf2d76`, then open the email and click | A real email, labelled FIXTURE because no message won. Then the interest and mock checkout buttons. |
 | 5:00–6:00 | Run the same send again, then /delivery and [delivery_safety.md](live_integration_receipts/delivery_safety.md) | The repeat returns the same send. Opt-out, timeout, restart and synthetic addresses are blocked. |
 | 6:00–7:00 | /marketing-ai: "Did anyone click the real test email?" and "Why was CU000008 excluded?"; open the records | Answers come from fixed read-only queries. "Launch the campaign" is refused. |

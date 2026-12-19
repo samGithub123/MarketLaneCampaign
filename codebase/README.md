@@ -7,7 +7,7 @@ codebase/
   backend/    FastAPI app (app/core, db, routers, modules/*), tests/
   worker/     not built: sends run from a command
   simulator/  response simulator package
-  frontend/   Next.js app
+  frontend/   Next.js app (pages in src/app, shared sidebar and sign-in in src/components)
   .env.example
 ```
 All SQL (source data, migrations and audit queries) is in [`../database/`](../database/). Run commands: [`../COMMANDS.md`](../COMMANDS.md).

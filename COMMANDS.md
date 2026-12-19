@@ -39,7 +39,7 @@ cd codebase\backend
 - Health check: http://localhost:8000/health
 - API docs: http://localhost:8000/docs
 
-Frontend (second terminal; currently a placeholder page):
+Frontend (second terminal):
 
 ```powershell
 cd codebase\frontend
@@ -312,7 +312,7 @@ cd codebase\backend
 .venv\Scripts\python -m pytest -q
 ```
 
-Delivery status page: http://localhost:3000/delivery (sign in on the Campaigns page first).
+Delivery status page: http://localhost:3000/delivery (sign in once on any page; the sidebar links to all pages).
 
 **Rebuild the PDF report** (from the project root; needs Microsoft Edge and a `python` with `markdown`, `matplotlib` and `pymupdf`, such as the course repository's top-level `.venv`, not the backend environment). Edit `report/report.md`, then:
 
