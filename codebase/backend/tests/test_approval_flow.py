@@ -12,6 +12,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 # The code being tested
+# Gives each test empty campaign tables
+from tests.conftest import clean_slate
 from app.core.security import Role, create_token
 from app.db.deps import get_conn, get_tx
 from app.db.session import engine
@@ -24,6 +26,8 @@ def conn():
     """Everything a test saves is rolled back."""
     with engine.connect() as connection:
         transaction = connection.begin()
+        # Ignore anything saved by real use; undone with the rollback
+        clean_slate(connection)
         app.dependency_overrides[get_tx] = lambda: connection
         app.dependency_overrides[get_conn] = lambda: connection
         yield connection

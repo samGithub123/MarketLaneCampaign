@@ -8,7 +8,9 @@ They call the project's own Python (`codebase\backend\.venv`), so no activation 
 - [Phase 2](#phase-2--customer-segmentation): grouping customers
 - [Phase 3](#phase-3--campaign-management): consent, offers, approval, Campaigns page
 - [Phase 4](#phase-4--experiment-engine): frozen plan, random assignment, checks, Experiments page
-- [Phases 5 to 9](#phases-5-to-9)
+- [Phase 5](#phase-5--response-simulator): simulation policy, saved experiments, simulated responses
+- [Phase 6](#phase-6--evaluation-and-decisions): results, verdicts, decision report
+- [Phases 7 to 9](#phases-7-to-9)
 
 ---
 
@@ -200,7 +202,45 @@ Experiments page: start the API and the frontend as in Phase 3, then open http:/
 
 ---
 
-## Phases 5 to 9
+## Phase 5 · Response simulator
+
+```powershell
+# 1. Apply migration 018 from the project root
+codebase\backend\.venv\Scripts\python database\apply_migrations.py
+
+cd codebase\backend
+# 2. Check the policy's measured numbers against the data
+.venv\Scripts\python -m app.modules.simulation.calibrate
+# 3. Create, approve, freeze and assign one experiment per testable group (SAVES data; safe to repeat)
+.venv\Scripts\python -m app.modules.simulation.setup_experiments
+# 4. Simulate the responses (SAVES events; running again adds none)
+.venv\Scripts\python -m app.modules.simulation.runner
+# 5. Generate the evidence files (reads only)
+.venv\Scripts\python -m app.modules.simulation.simulation_evidence
+# 6. Run all tests (expected: 206 passed)
+.venv\Scripts\python -m pytest -q
+```
+
+---
+
+## Phase 6 · Evaluation and decisions
+
+```powershell
+# 1. Apply migration 019 from the project root
+codebase\backend\.venv\Scripts\python database\apply_migrations.py
+
+cd codebase\backend
+# 2. Generate the results table, decision report and validity checks (reads only)
+.venv\Scripts\python -m app.modules.experiment.results_evidence
+# 3. Run all tests (expected: 235 passed)
+.venv\Scripts\python -m pytest -q
+```
+
+Results page: open http://localhost:3000/experiments, sign in as analyst, manager or approver and click **Evaluate at maturity**.
+
+---
+
+## Phases 7 to 9
 
 Each phase gets its own section here when its first command is added.
 

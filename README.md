@@ -18,8 +18,8 @@ Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [re
 | 2 | [Customer segmentation](requirements/phases/Phase2_Customer_Segmentation.md) | Done |
 | 3 | [Campaign management](requirements/phases/Phase3_Campaign_Management.md) | Done |
 | 4 | [Experiment engine](requirements/phases/Phase4_Experiment_Engine.md) | Done |
-| 5 | [Response simulator](requirements/phases/Phase5_Response_Simulator.md) | Not started |
-| 6 | [Evaluation and decision engine](requirements/phases/Phase6_Evaluation_Decision_Engine.md) | Not started |
+| 5 | [Response simulator](requirements/phases/Phase5_Response_Simulator.md) | Done |
+| 6 | [Evaluation and decision engine](requirements/phases/Phase6_Evaluation_Decision_Engine.md) | Done |
 | 7 | [Approval and delivery](requirements/phases/Phase7_Approval_Delivery.md) | Not started |
 | 8 | [AI marketing assistant](requirements/phases/Phase8_AI_Marketing_Assistant.md) | Not started |
 | 9 | [Hardening and submission](requirements/phases/Phase9_Hardening_Submission.md) | Not started |
@@ -32,7 +32,7 @@ Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [re
 | [database/](database/) | All SQL: source tables and seed data, numbered migrations, `apply_migrations.py`, data audit queries (`audit/`) |
 | [codebase/](codebase/) | Application skeleton: backend, worker, simulator, frontend |
 | [reference/](reference/) | Read-only guides, rules, edge-case scenarios, evidence templates |
-| [evidence/](evidence/) | [Data audit](evidence/data_audit.md), [ER diagram](evidence/er_diagram.md), [customer groups](evidence/cluster_profiles.md), [scenario results](evidence/scenario_results.csv), [eligibility report](evidence/eligibility_report.md), [approval record](evidence/approval_record.md), [authorization deny log](evidence/authorization_deny_log.md), [frozen plan](evidence/frozen_experiment_plan.md), [assignment manifest](evidence/assignment_manifest.md), [re-run proof](evidence/reproducibility_proof.md), [experiment diagnostics](evidence/experiment_diagnostics.md); later: frozen plans, scenario results, traces, cost ledgers, redacted proof |
+| [evidence/](evidence/) | [Data audit](evidence/data_audit.md), [ER diagram](evidence/er_diagram.md), [customer groups](evidence/cluster_profiles.md), [scenario results](evidence/scenario_results.csv), [eligibility report](evidence/eligibility_report.md), [approval record](evidence/approval_record.md), [authorization deny log](evidence/authorization_deny_log.md), [frozen plan](evidence/frozen_experiment_plan.md), [assignment manifest](evidence/assignment_manifest.md), [re-run proof](evidence/reproducibility_proof.md), [experiment diagnostics](evidence/experiment_diagnostics.md), [simulation policy](evidence/simulation_policy.md), [simulation runs](evidence/simulation_runs.md), [simulator behaviour](evidence/simulation_behaviour.md), [sensitivity](evidence/simulation_sensitivity.md), [experiment results](evidence/experiment_results.csv), [decision report](evidence/decision_report.md), [validity checks](evidence/validity_checks.md); later: frozen plans, scenario results, traces, cost ledgers, redacted proof |
 
 ## Get started
 1. Read [requirements/Project_Requirements.md](requirements/Project_Requirements.md).

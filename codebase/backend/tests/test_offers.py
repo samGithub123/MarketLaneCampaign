@@ -8,6 +8,8 @@ import pytest
 from sqlalchemy import text
 
 # The code being tested
+# Gives each test empty campaign tables
+from tests.conftest import clean_slate
 from app.modules import offers
 # The database connection
 from app.db.session import engine
@@ -21,6 +23,8 @@ def conn():
     """Everything a test saves is rolled back."""
     with engine.connect() as connection:
         transaction = connection.begin()
+        # Ignore anything saved by real use; undone with the rollback
+        clean_slate(connection)
         yield connection
         transaction.rollback()
 

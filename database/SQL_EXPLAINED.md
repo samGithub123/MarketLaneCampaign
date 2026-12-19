@@ -3,7 +3,7 @@
 The files in `source/` and `migrations/` have no line comments added here, on purpose.
 `apply_migrations.py` stores a fingerprint of each file and stops if an applied file changes, even by a comment.
 This page explains them instead.
-Migration 010 and later carry their own comments, so they are not repeated here. The two Phase 4 migrations (016 and 017) are summarised at the end of this page because they enforce the freeze-before-assignment rule.
+Migration 010 and later carry their own comments, so they are not repeated here. Migrations 016 to 019 (Phases 4 to 6) are also summarised at the end of this page.
 
 ## Source files (`source/`)
 
@@ -158,3 +158,24 @@ Builds one row per customer. `WITH name AS (...)` defines a temporary step used 
 | `details jsonb` | The numbers behind the result |
 | `FOREIGN KEY (experiment_id, experiment_version)` | Each row belongs to a real plan version |
 | `trg_immutable` | The log cannot be edited or deleted |
+
+## 018_simulation_runs.sql
+
+| Code | What it does |
+|---|---|
+| `CREATE TABLE sim.runs` | One row per simulation run: experiment, seed, policy and its hash, event count and fingerprint |
+| `FOREIGN KEY (experiment_id, experiment_version)` | A run belongs to a real plan version |
+| `ALTER TABLE sim.events ADD COLUMN run_id` | Which run made each event |
+| `ADD COLUMN details jsonb` | The money breakdown behind an event |
+| `trg_immutable` on `sim.runs` and `sim.events` | Runs and events can never be edited or deleted |
+
+## 019_experiment_decisions.sql
+
+| Code | What it does |
+|---|---|
+| `CREATE TABLE experiment.decisions` | One verdict per experiment per evaluation, with the numbers per arm |
+| `CHECK ((status = 'SCALE') = (supported_winner IS NOT NULL))` | A winner is named exactly when the verdict is SCALE |
+| `CHECK (status <> 'SCALE' OR mature)` | An interim look can never scale |
+| `CREATE TABLE experiment.results` | Each variant's comparison with control |
+| `trg_immutable` | Verdicts and results can never be edited or deleted |
+

@@ -3,6 +3,8 @@
 
 // React tools for state and for running code when the page opens
 import { useCallback, useEffect, useState } from "react";
+// The verdicts and their numbers
+import Results from "./results";
 
 // Where the backend API runs
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -192,6 +194,9 @@ export default function Experiments() {
           {plannable.length === 0 && <p>No approved campaign yet. Approve one on the Campaigns page first.</p>}
         </form>
       )}
+
+      {/* Verdicts for all experiments */}
+      <Results call={call} role={role} />
 
       {/* The open plan */}
       {plan && (

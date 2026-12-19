@@ -7,6 +7,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 # The database connection
+# Gives each test empty campaign tables
+from tests.conftest import clean_slate
 from app.db.session import engine
 
 
@@ -18,6 +20,8 @@ def conn():
     with engine.connect() as connection:
         # Start a transaction
         transaction = connection.begin()
+        # Ignore anything saved by real use; undone with the rollback
+        clean_slate(connection)
         # Hand it to the test
         yield connection
         # Undo everything the test inserted

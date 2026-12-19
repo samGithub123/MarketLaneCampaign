@@ -12,6 +12,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 # The code being tested
+# Gives each test empty campaign tables
+from tests.conftest import clean_slate
 from app.core.create_demo_users import DEMO_USERS, create_users
 from app.core.passwords import hash_password, verify_password
 from app.core.security import Role, create_token, require_roles
@@ -38,6 +40,8 @@ def conn():
     """Users made in a test are rolled back."""
     with engine.connect() as connection:
         transaction = connection.begin()
+        # Ignore anything saved by real use; undone with the rollback
+        clean_slate(connection)
         create_users(connection, PASSWORDS)
         # The sign-in route reads users from this connection
         app.dependency_overrides[get_conn] = lambda: connection

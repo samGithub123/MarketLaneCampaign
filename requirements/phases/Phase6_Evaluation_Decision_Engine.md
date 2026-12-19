@@ -15,40 +15,40 @@ Evaluate experiments with statistical and business rigor, compute incremental/ec
 SC10, SC11, SC12, SC22 (analysis side).
 
 ## Dev Tasks
-- [ ] **Metric computation**
-  - [ ] Primary metric (registered in Phase 4): **retained contribution per customer** (zeros and negatives included, unique customers not event rows).
-  - [ ] Report the companion metric (retained purchase/customer) and enforce the contribution guardrail.
-  - [ ] Windows per assignment: purchase `[assignment_time, +7d)`, refund maturity `[assignment_time, +14d)`. Interim results are labelled and cannot produce `SCALE`.
-  - [ ] Treat opens/clicks as engagement measures only (not success).
-  - [ ] Use consistent purchase windows and deduplicated events.
+- [x] **Metric computation**
+  - [x] Primary metric (registered in Phase 4): **retained contribution per customer** (zeros and negatives included, unique customers not event rows).
+  - [x] Report the companion metric (retained purchase/customer) and enforce the contribution guardrail.
+  - [x] Windows per assignment: purchase `[assignment_time, +7d)`, refund maturity `[assignment_time, +14d)`. Interim results are labelled and cannot produce `SCALE`.
+  - [x] Treat opens/clicks as engagement measures only (not success).
+  - [x] Use consistent purchase windows and deduplicated events.
 - [ ] **Contribution/economics**
-  - [ ] Implement per-order contribution: `gross value - discount - refund - COGS + recovered COGS - fulfilment - return handling`.
-  - [ ] Subtract contact costs across attempts when calculating customer contribution.
-  - [ ] Cost any over-budget discount/shipping subsidy explicitly.
-  - [ ] Produce per-arm and per-cluster economic summaries.
-- [ ] **Validity and statistical checks**
-  - [ ] Use **all randomized eligible assignments** in denominator, including delivery failures.
-  - [ ] Compare treatment vs **control**; do not claim incrementality from A-minus-B alone.
-  - [ ] Check sample-ratio mismatch (SRM).
-  - [ ] Check outcome maturity / return window before final decision (SC12).
-  - [ ] Handle multiple comparisons according to registered plan (Holm or BH across variants and clusters).
-  - [ ] Count unique purchasers separately from purchase events; use bootstrap/permutation for contribution/customer.
-  - [ ] Report opt-outs per arm as a secondary safety guardrail.
-  - [ ] Prevent peeking-based winner calls; respect registered analysis timing (SC22).
-- [ ] **Decision engine**
-  - [ ] Emit per-cluster decision: `SCALE`, `CONTINUE TESTING`, `INCONCLUSIVE`, `PAUSE/HARM`, or `BLOCKED`.
-  - [ ] For each decision, record: sample sizes, maturity status, effect vs control, uncertainty, economics, guardrails, and rationale.
-  - [ ] Block unsafe scaling when margin/contribution guardrail fails even if engagement wins (SC10).
-  - [ ] Mark underpowered/small-cluster results as insufficient evidence when appropriate (SC08).
+  - [x] Implement per-order contribution: `gross value - discount - refund - COGS + recovered COGS - fulfilment - return handling`.
+  - [x] Subtract contact costs across attempts when calculating customer contribution.
+  - [ ] Cost any over-budget discount/shipping subsidy explicitly. *(not built: subsidies are costed as given, with no over-budget case)*
+  - [x] Produce per-arm and per-cluster economic summaries.
+- [x] **Validity and statistical checks**
+  - [x] Use **all randomized eligible assignments** in denominator, including delivery failures.
+  - [x] Compare treatment vs **control**; do not claim incrementality from A-minus-B alone.
+  - [x] Check sample-ratio mismatch (SRM).
+  - [x] Check outcome maturity / return window before final decision (SC12).
+  - [x] Handle multiple comparisons according to registered plan (Holm or BH across variants and clusters).
+  - [x] Count unique purchasers separately from purchase events; use bootstrap/permutation for contribution/customer.
+  - [x] Report opt-outs per arm as a secondary safety guardrail.
+  - [x] Prevent peeking-based winner calls; respect registered analysis timing (SC22).
+- [x] **Decision engine**
+  - [x] Emit per-cluster decision: `SCALE`, `CONTINUE TESTING`, `INCONCLUSIVE`, `PAUSE/HARM`, or `BLOCKED`.
+  - [x] For each decision, record: sample sizes, maturity status, effect vs control, uncertainty, economics, guardrails, and rationale.
+  - [x] Block unsafe scaling when margin/contribution guardrail fails even if engagement wins (SC10).
+  - [x] Mark underpowered/small-cluster results as insufficient evidence when appropriate (SC08).
 - [ ] **Rollout eligibility**
-  - [ ] Identify eligible, unexposed rollout-pool customers in the selected cluster.
-  - [ ] Keep no-message holdout protected.
-  - [ ] Prevent blind resend to already-exposed/tested customers.
-  - [ ] Revalidate consent/suppression/offer/stock/budget at rollout time.
-- [ ] **Reporting**
-  - [ ] Build results view: arm counts, metric tables, uncertainty, contribution, guardrails, decision, and evidence links.
-  - [ ] Clearly label numerical leader vs supported winner.
-  - [ ] Separate `SIMULATED` results from any `LIVE_TEST` observations.
+  - [x] Identify eligible, unexposed rollout-pool customers in the selected cluster.
+  - [x] Keep no-message holdout protected.
+  - [x] Prevent blind resend to already-exposed/tested customers.
+  - [ ] Revalidate consent/suppression/offer/stock/budget at rollout time. *(consent, suppression, frequency, offer and stock are rechecked; budget is not)*
+- [x] **Reporting**
+  - [x] Build results view: arm counts, metric tables, uncertainty, contribution, guardrails, decision, and evidence links.
+  - [x] Clearly label numerical leader vs supported winner.
+  - [x] Separate `SIMULATED` results from any `LIVE_TEST` observations.
 
 ## Deliverables
 - Evaluation/decision service/module with tests.
