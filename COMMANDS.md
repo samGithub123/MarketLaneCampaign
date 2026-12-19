@@ -296,6 +296,24 @@ Web page: start the API (port 8000) and `npm run dev` in `codebase/frontend`, th
 
 ## Phase 9
 
+```powershell
+cd codebase\backend
+# Save the verdicts (same as the "Evaluate at maturity" button)
+.venv\Scripts\python -m app.modules.experiment.save_verdicts
+# Linked trace of campaigns, experiments, sends and audit records: evidence/trace.jsonl
+.venv\Scripts\python -m app.modules.trace_export
+# 50,000 simulated outcomes, nothing saved: evidence/load_benchmark.md
+.venv\Scripts\python -m app.modules.benchmark
+# Routing on OpenAI and a local Ollama model: evidence/model_comparison.md
+.venv\Scripts\python -m app.modules.assistant.compare_local llama3.2
+# Cost ledger and projections: evidence/tool_cost_ledger.csv and cost_report.md
+.venv\Scripts\python -m app.modules.cost_report
+# All tests (expected: 301 passed)
+.venv\Scripts\python -m pytest -q
+```
+
+Delivery status page: http://localhost:3000/delivery (sign in on the Campaigns page first).
+
 Each phase gets its own section here when its first command is added.
 
 ## Keeping this file current

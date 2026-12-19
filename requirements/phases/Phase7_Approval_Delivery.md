@@ -5,7 +5,7 @@ Built and tested with one real Gmail send to the developer's own address, includ
 Still open:
 - No classmate from another team has been registered yet.
 - The Cloudflare tunnel has not been used for a real send, so no message has been opened on another device.
-- No delivery status screen in the web app; `live list` shows the states in the terminal.
+- Delivery states are shown on the /delivery page (added in Phase 9).
 - No background worker process: queued sends go out when `live send` or `live run` is used.
 - Rollout is one command per person, not an automatic pass over the rollout pool.
 - A hosted database is not chosen.
@@ -58,7 +58,7 @@ SC05 (execution-time recheck), SC06, SC15, SC16, SC17, SC19, SC23.
   - [x] Do not bypass physical-recipient frequency limits to show every cluster.
 - [ ] **Safety/failure handling**
   - [x] Bound retries; on budget exhaustion pause/queue safely with true cost recorded (SC23).
-  - [ ] Surface blocked/failed/pending states in UI.
+  - [x] Surface blocked/failed/pending states in UI.
   - [x] Keep secrets server-side; redact recipient/provider proof in evidence.
 
 ## Deliverables
