@@ -1,8 +1,9 @@
 "use client";
 // The results section of the Experiments page: one verdict per group, the numbers behind it and, after a SCALE verdict, who a rollout could reach.
 
-// React tools for state and for running code when the section appears
 import { useEffect, useState } from "react";
+import { useAuth } from "@/components/auth";
+import { Badge, useToast, words } from "@/components/ui";
 
 // The shapes of the data the API sends
 type Comparison = {
@@ -15,82 +16,136 @@ type Decision = {
   supported_winner: string | null; mature: boolean; mode: string; as_of: string; family_size: number; blockers: string[];
   arms: Record<string, Record<string, number>>; comparisons: Comparison[];
 };
-type Call = (path: string, method?: string, body?: unknown) => Promise<any>;
 
-// A colour for each verdict
-const COLOUR: Record<string, string> = { SCALE: "green", "PAUSE/HARM": "crimson", BLOCKED: "crimson", INCONCLUSIVE: "darkorange", "CONTINUE TESTING": "#555" };
+// The interval of one difference, drawn on a scale shared by the card. The vertical mark is zero.
+function Interval({ c, scale }: { c: Comparison; scale: number }) {
+  // Turns an amount into a position from 0% to 100%, with zero in the middle
+  const at = (value: number) => `${50 + (value / scale) * 50}%`;
+  const width = `${((c.interval_high_inr - c.interval_low_inr) / scale) * 50}%`;
+  return (
+    <div className="interval" aria-hidden="true">
+      <span className="zero" />
+      <span className="range" style={{ left: at(c.interval_low_inr), width }} />
+      <span className="dot" style={{ left: at(c.difference_inr) }} />
+    </div>
+  );
+}
 
-export default function Results({ call, role }: { call: Call; role: string | null }) {
+// The money and counts of every arm: one row per measure, one column per arm
+function Economics({ arms }: { arms: Decision["arms"] }) {
+  const names = Object.keys(arms);
+  const measures = Array.from(new Set(names.flatMap((arm) => Object.keys(arms[arm]))));
+  return (
+    <div className="table-wrap" style={{ marginTop: 8 }}>
+      <table>
+        <thead><tr><th>Measure</th>{names.map((arm) => <th key={arm} className="num">{arm}</th>)}</tr></thead>
+        <tbody>
+          {measures.map((measure) => (
+            <tr key={measure}>
+              <td>{words(measure.replace(/_inr$/, " (INR)"))}</td>
+              {names.map((arm) => <td key={arm} className="num">{arms[arm][measure]?.toLocaleString() ?? "-"}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function Results() {
+  const { role, call } = useAuth();
   const [decisions, setDecisions] = useState<Decision[]>([]);
-  const [message, setMessage] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const { run, toast } = useToast();
   // Who may evaluate (the server checks again)
   const canEvaluate = role === "analyst" || role === "manager" || role === "approver";
 
   // Load the saved verdicts
   useEffect(() => {
-    call("/experiments/decisions").then(setDecisions).catch((e) => setMessage(e.message));
-  }, [call]);
+    run(async () => setDecisions(await call("/experiments/decisions")));
+  }, [call, run]);
 
   // Evaluate at maturity, or take an early (interim) look
-  const evaluate = async (at?: string) => {
-    try {
-      setMessage("Evaluating…");
-      const result = await call("/experiments/evaluate", "POST", at ? { at } : {});
+  const evaluate = (at?: string) =>
+    run(async () => {
+      setNote("Evaluating…");
+      const result = await call("/experiments/evaluate", "POST", at ? { at } : {}).finally(() => setNote(null));
       setDecisions(result.decisions);
-      setMessage(at ? "Interim look recorded. A final verdict, once it exists, stays on screen." : "Evaluation saved");
-    } catch (e) {
-      setMessage((e as Error).message);
-    }
-  };
+      setNote(at ? "Interim look recorded. A final verdict, once it exists, stays on screen." : "Evaluation saved.");
+    });
   // Ask who a rollout could reach
-  const rollout = async (id: string) => {
-    try {
+  const rollout = (id: string) =>
+    run(async () => {
       const found = await call(`/experiments/${id}/rollout`);
-      setMessage(`Rollout of variant ${found.variant}: ${found.eligible} of ${found.pool} pool customers are eligible. Nothing has been sent.`);
-    } catch (e) {
-      setMessage((e as Error).message);
-    }
-  };
+      setNote(`Rollout of variant ${found.variant}: ${found.eligible} of ${found.pool} pool customers are eligible. Nothing has been sent.`);
+    });
 
   return (
-    <section style={{ marginTop: 24, borderTop: "2px solid #ccc" }}>
-      <h2>Results <small>(SIMULATED outcomes; not real customer responses)</small></h2>
-      {canEvaluate && (
-        <p>
-          <button onClick={() => evaluate()}>Evaluate at maturity</button>{" "}
-          <button onClick={() => evaluate("2026-01-08T10:00:00")}>Early look (day 3, interim)</button>
-        </p>
-      )}
-      {message && <p>{message}</p>}
-      {decisions.length === 0 && <p>No evaluation yet.</p>}
-      {decisions.map((d) => (
-        <div key={d.decision_id} style={{ border: "1px solid #ccc", padding: 8, marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>{d.campaign}: <span style={{ color: COLOUR[d.status] }}>{d.status}</span></h3>
-          <p>{d.rationale}</p>
-          <p>
-            Numerical leader: <strong>variant {d.numerical_leader}</strong>. Supported winner: <strong>{d.supported_winner ? `variant ${d.supported_winner}` : "none"}</strong>.{" "}
-            {d.mature ? "Mature results" : "Interim look"} as of {d.as_of}. Corrected across {d.family_size} comparisons.
-          </p>
-          <table border={1} cellPadding={4} style={{ borderCollapse: "collapse", width: "100%" }}>
-            <thead><tr><th>Variant</th><th>Customers (vs control)</th><th>INR per customer</th><th>Control</th><th>Difference (95% interval)</th><th>Corrected p</th><th>Kept purchases</th><th>Opens / clicks / unsubscribes</th><th>Verdict</th></tr></thead>
-            <tbody>
-              {d.comparisons.map((c) => (
-                <tr key={c.arm}>
-                  <td>{c.arm}</td><td>{c.customers} ({c.control_customers})</td><td>{c.contribution_per_customer_inr}</td><td>{c.control_contribution_per_customer_inr}</td>
-                  <td>{c.difference_inr} ({c.interval_low_inr} to {c.interval_high_inr})</td><td>{c.p_holm}</td>
-                  <td>{(c.retained_rate * 100).toFixed(1)}% vs {(c.control_retained_rate * 100).toFixed(1)}%</td>
-                  <td>{c.opened} / {c.clicked} / {c.unsubscribed}</td><td style={{ color: COLOUR[c.verdict] }} title={c.rationale}>{c.verdict}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <details>
-            <summary>Economics per arm</summary>
-            <pre style={{ overflow: "auto" }}>{JSON.stringify(d.arms, null, 2)}</pre>
-          </details>
-          {d.status === "SCALE" && canEvaluate && <button onClick={() => rollout(d.experiment_id)}>Who can receive the rollout?</button>}
+    <>
+      <div className="head" style={{ marginTop: 28 }}>
+        <div>
+          <h1>Results</h1>
+          <p><span className="badge info">SIMULATED</span> outcomes; not real customer responses.</p>
         </div>
-      ))}
-    </section>
+        {canEvaluate && (
+          <div className="actions">
+            <button className="primary" onClick={() => evaluate()}>Evaluate at maturity</button>
+            <button onClick={() => evaluate("2026-01-08T10:00:00")}>Early look (day 3, interim)</button>
+          </div>
+        )}
+      </div>
+      {note && <p className="note">{note}</p>}
+      {decisions.length === 0 && <div className="empty">No evaluation yet.</div>}
+
+      {decisions.map((d) => {
+        // The widest interval sets the scale, so variants can be compared by eye
+        const scale = Math.max(1, ...d.comparisons.flatMap((c) => [Math.abs(c.interval_low_inr), Math.abs(c.interval_high_inr)]));
+        return (
+          <section key={d.decision_id} className="card">
+            <div className="card-head">
+              <div className="actions"><h2>{d.campaign}</h2><Badge status={d.status} /></div>
+              <span className="muted">{d.mature ? "Mature results" : "Interim look"} as of {d.as_of} · corrected across {d.family_size} comparisons</span>
+            </div>
+            <p>{d.rationale}</p>
+            <p>
+              Numerical leader: <strong>variant {d.numerical_leader}</strong> · Supported winner: <strong>{d.supported_winner ? `variant ${d.supported_winner}` : "none"}</strong>
+            </p>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Variant</th><th className="num">Customers (control)</th><th className="num">INR per customer</th><th className="num">Control</th>
+                    <th className="num">Difference (95% interval)</th><th>Against zero</th><th className="num">Corrected p</th><th className="num">Kept purchases</th>
+                    <th className="num">Opens / clicks / unsubs</th><th>Verdict</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.comparisons.map((c) => (
+                    <tr key={c.arm}>
+                      <td><strong>{c.arm}</strong></td>
+                      <td className="num">{c.customers} ({c.control_customers})</td>
+                      <td className="num">{c.contribution_per_customer_inr}</td>
+                      <td className="num">{c.control_contribution_per_customer_inr}</td>
+                      <td className="num">{c.difference_inr} ({c.interval_low_inr} to {c.interval_high_inr})</td>
+                      <td><Interval c={c} scale={scale} /></td>
+                      <td className="num">{c.p_holm}</td>
+                      <td className="num">{(c.retained_rate * 100).toFixed(1)}% vs {(c.control_retained_rate * 100).toFixed(1)}%</td>
+                      <td className="num">{c.opened} / {c.clicked} / {c.unsubscribed}</td>
+                      <td title={c.rationale}><Badge status={c.verdict} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <details>
+              <summary>Economics per arm</summary>
+              <Economics arms={d.arms} />
+            </details>
+            {d.status === "SCALE" && canEvaluate && <button style={{ marginTop: 10 }} onClick={() => rollout(d.experiment_id)}>Who can receive the rollout?</button>}
+          </section>
+        );
+      })}
+      {toast}
+    </>
   );
 }

@@ -1,5 +1,7 @@
 // The Segments page, shown at /segments
 
+import { PageHead, Stat } from "@/components/ui";
+
 // Always fetch fresh data when the page is opened
 export const dynamic = "force-dynamic";
 
@@ -36,56 +38,75 @@ export default async function Segments() {
 
   // Say what to do instead of showing an empty page
   if (!data) {
-    return <p>Customer groups are unavailable. Start the backend and check that the groups are saved.</p>;
+    return (
+      <>
+        <PageHead title="Customer segments" />
+        <p className="note warn">Customer groups are unavailable. Start the backend and check that the groups are saved.</p>
+      </>
+    );
   }
 
+  const largest = Math.max(...data.groups.map((group) => group.size));
+
   return (
-    <main style={{ fontFamily: "sans-serif", maxWidth: 1000, margin: "0 auto", padding: 16 }}>
-      <h1>Customer segments</h1>
-      <p>
-        {data.customers} customers, data before 1 January 2026. Run {data.cluster_run_id}. Groups overlap, and
-        the hypotheses are ideas to test, not findings.
-      </p>
+    <>
+      <PageHead title="Customer segments">
+        Data before 1 January 2026. Groups overlap, and the hypotheses are ideas to test, not findings.
+      </PageHead>
+
+      <div className="stats">
+        <Stat label="Customers" value={data.customers.toLocaleString("en-US")} />
+        <Stat label="Groups" value={data.groups.length} />
+        <Stat label="Clustering run" value={<span style={{ fontSize: 15 }}>{data.cluster_run_id}</span>} />
+      </div>
 
       {/* Overview table: one row per group */}
-      <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr>
-            <th>Group</th>
-            <th>Customers</th>
-            <th>Share of kept value</th>
-            <th>Eligible by email</th>
-            <th>Eligible by push</th>
-            <th>Confidence</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.groups.map((group) => (
-            <tr key={group.cluster_id}>
-              <td>{group.name}</td>
-              <td>{group.size}</td>
-              <td>{group.value_share}</td>
-              <td>{group.email}</td>
-              <td>{group.push}</td>
-              <td>{group.confidence}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <section className="card">
+        <div className="card-head"><h2>Compare the groups</h2></div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Group</th>
+                <th className="num">Customers</th>
+                <th>Size</th>
+                <th className="num">Share of kept value</th>
+                <th className="num">Eligible by email</th>
+                <th className="num">Eligible by push</th>
+                <th className="num">Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.groups.map((group) => (
+                <tr key={group.cluster_id}>
+                  <td><strong>{group.name}</strong></td>
+                  <td className="num">{group.size.toLocaleString("en-US")}</td>
+                  <td style={{ width: "22%" }}><div className="bar"><i style={{ width: `${(group.size / largest) * 100}%` }} /></div></td>
+                  <td className="num">{group.value_share}</td>
+                  <td className="num">{group.email.toLocaleString("en-US")}</td>
+                  <td className="num">{group.push.toLocaleString("en-US")}</td>
+                  <td className="num">{group.confidence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Detail: behaviour, idea to test and caution for each group */}
-      {data.groups.map((group) => (
-        <section key={group.cluster_id}>
-          <h2>{group.name}</h2>
-          <p>{group.profile}</p>
-          <p>
-            <strong>Hypothesis:</strong> {group.hypothesis}
-          </p>
-          <p>
-            <strong>Caution:</strong> {group.caution}
-          </p>
-        </section>
-      ))}
-    </main>
+      <div className="grid">
+        {data.groups.map((group) => (
+          <section key={group.cluster_id} className="card">
+            <div className="card-head">
+              <h2>{group.name}</h2>
+              <span className="badge info">{group.size.toLocaleString("en-US")} customers</span>
+            </div>
+            <p>{group.profile}</p>
+            <p className="note"><strong>Hypothesis:</strong> {group.hypothesis}</p>
+            <p className="note warn"><strong>Caution:</strong> {group.caution}</p>
+          </section>
+        ))}
+      </div>
+    </>
   );
 }
