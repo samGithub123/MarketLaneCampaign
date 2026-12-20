@@ -44,3 +44,7 @@ Next.js · FastAPI · PostgreSQL 18 · background worker · OpenAI. Details: [re
 - Features use only data before 2026-01-01 00:00 Asia/Kolkata; `UNKNOWN_ASOF` stays unknown.
 - `SIMULATED` and `LIVE_TEST` are never mixed in statistics or reporting.
 - No secrets or real recipient endpoints in git. Use `codebase/.env` (ignored).
+
+## Landing Page
+<img width="1892" height="957" alt="image" src="https://github.com/user-attachments/assets/8e3f86d8-c2bd-4461-b82c-70ebd9ecfb2e" />
+
