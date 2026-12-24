@@ -1,12 +1,9 @@
-// The Segments page, shown at /segments
+"use client";
+// The Segments page, shown at /segments. The groups are for signed-in users, so the page asks for the sign-in first.
 
+import { useEffect, useState } from "react";
+import { Protected, useAuth } from "@/components/auth";
 import { PageHead, Stat } from "@/components/ui";
-
-// Always fetch fresh data when the page is opened
-export const dynamic = "force-dynamic";
-
-// Where the backend API runs
-const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 // The fields of one group, as sent by GET /segments
 type Group = {
@@ -22,22 +19,21 @@ type Group = {
   caution: string;
 };
 
-// Ask the backend for the groups; return null if it cannot answer
-async function getSegments(): Promise<{ cluster_run_id: string; customers: number; groups: Group[] } | null> {
-  try {
-    const response = await fetch(`${API_URL}/segments`, { cache: "no-store" });
-    return response.ok ? await response.json() : null;
-  } catch {
-    // The backend is not running
-    return null;
-  }
-}
+type SegmentData = { cluster_run_id: string; customers: number; groups: Group[] };
 
-export default async function Segments() {
-  const data = await getSegments();
+function SegmentList() {
+  const { call } = useAuth();
+  // undefined = still loading, null = the backend could not answer
+  const [data, setData] = useState<SegmentData | null | undefined>(undefined);
 
+  // Ask the backend for the groups with the sign-in
+  useEffect(() => {
+    call("/segments").then(setData).catch(() => setData(null));
+  }, [call]);
+
+  if (data === undefined) return null;
   // Say what to do instead of showing an empty page
-  if (!data) {
+  if (data === null) {
     return (
       <>
         <PageHead title="Customer segments" />
@@ -109,4 +105,8 @@ export default async function Segments() {
       </div>
     </>
   );
+}
+
+export default function Segments() {
+  return <Protected title="Customer segments"><SegmentList /></Protected>;
 }

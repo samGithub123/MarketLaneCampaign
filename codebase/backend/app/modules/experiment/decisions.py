@@ -22,9 +22,9 @@ from app.modules.experiment import diagnostics, evaluation
 from app.modules.experiment.plans import get_plan
 
 
-def evaluate_and_save(conn, user: dict, trace_id: str, at=None) -> list:
-    """Evaluate every experiment with outcomes, save the verdicts and return them."""
-    found = evaluation.evaluate_all(conn, at)
+def evaluate_and_save(conn, user: dict, trace_id: str, at=None, only=None) -> list:
+    """Evaluate every experiment with outcomes (or just those in `only`), save the verdicts and return them."""
+    found = evaluation.evaluate_all(conn, at, only)
     if not found:
         raise FlowError(409, "There are no simulated outcomes to evaluate yet", ["NO_OUTCOMES"])
     # One ID for this set of outcomes at this business time

@@ -147,13 +147,16 @@ def experiments_with_outcomes(conn) -> list:
         "SELECT r.experiment_id, max(r.experiment_version) AS version FROM sim.runs r GROUP BY r.experiment_id ORDER BY r.experiment_id")).all()
 
 
-def evaluate_all(conn, at=None) -> list:
+def evaluate_all(conn, at=None, only=None) -> list:
     """Evaluate every experiment with outcomes, correcting across all comparisons together.
 
     `at` is the business time of the look; by default each experiment's planned analysis time.
+    `only` limits the evaluation to these experiment IDs (the ones that are ready); None means all.
     """
     found = []
     for experiment_id, version in experiments_with_outcomes(conn):
+        if only is not None and experiment_id not in only:
+            continue
         plan = get_plan(conn, experiment_id, version)
         when = at or plan["analysis_at"]
         table, run_id = metrics.load_outcomes(conn, experiment_id, version, when)

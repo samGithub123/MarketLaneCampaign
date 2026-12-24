@@ -110,6 +110,8 @@ def peek(conn, experiment_id: str, version: int, at, user: dict, trace_id: str) 
     plan = get_plan(conn, experiment_id, version)
     if plan is None:
         raise FlowError(404, "No such plan", ["UNKNOWN_PLAN"])
+    # There is nothing to look at until customers are assigned
+    arm_counts(conn, plan)
     # The one fixed look is at the analysis time (start + maturity window); anything earlier is interim
     final = at >= plan["analysis_at"]
     found = {"at": str(at), "analysis_at": str(plan["analysis_at"]), "winner_allowed": final,

@@ -1,9 +1,9 @@
-"""Customer groups for the Segments page. Read-only.
+"""Customer groups for the Segments page. Read-only, open to every signed-in role."""
+# APIRouter groups routes; Depends and HTTPException are FastAPI helpers
+from fastapi import APIRouter, Depends, HTTPException
 
-Login is not enforced yet: there are no user accounts until Phase 3.
-"""
-# APIRouter groups routes; HTTPException sends an error response
-from fastapi import APIRouter, HTTPException
+# The "who is calling" check
+from app.core.security import current_user
 
 # Step 5: the saved groups and their names
 from app.modules.analytics import profiling
@@ -14,7 +14,7 @@ router = APIRouter(tags=["segments"])
 
 # Answer GET /segments
 @router.get("/segments")
-def segments():
+def segments(user: dict = Depends(current_user)):
     # load_groups stops with a message when step 4 has not been run
     try:
         groups = profiling.load_groups()

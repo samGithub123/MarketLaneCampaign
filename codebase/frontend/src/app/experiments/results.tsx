@@ -1,7 +1,7 @@
 "use client";
 // The results section of the Experiments page: one verdict per group, the numbers behind it and, after a SCALE verdict, who a rollout could reach.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth";
 import { Badge, useToast, words } from "@/components/ui";
 
@@ -52,27 +52,51 @@ function Economics({ arms }: { arms: Decision["arms"] }) {
   );
 }
 
-export default function Results() {
+// What one experiment is waiting for before it can be simulated and evaluated
+type Readiness = { experiment_id: string; version: number; campaign: string; ready: boolean; reasons: string[]; message: string };
+
+// `refresh` changes whenever the experiment list changes, so the buttons follow the plan, assignment and check steps
+export default function Results({ refresh }: { refresh?: unknown }) {
   const { role, call } = useAuth();
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [note, setNote] = useState<string | null>(null);
+  const [readiness, setReadiness] = useState<Readiness[]>([]);
+  const [skipped, setSkipped] = useState<Readiness[]>([]);
   const { run, toast } = useToast();
   // Who may evaluate (the server checks again)
   const canEvaluate = role === "analyst" || role === "manager" || role === "approver";
+  // Only experiments that are frozen, assigned and health-checked are evaluated
+  const waiting = readiness.filter((r) => !r.ready);
+  const anyReady = readiness.some((r) => r.ready);
 
   // Load the saved verdicts
   useEffect(() => {
     run(async () => setDecisions(await call("/experiments/decisions")));
   }, [call, run]);
 
+  // Load what each experiment is waiting for (again whenever the experiment list changes)
+  const loadReadiness = useCallback(async () => setReadiness(await call("/experiments/readiness")), [call]);
+  useEffect(() => {
+    loadReadiness().catch(() => setReadiness([]));
+  }, [loadReadiness, refresh]);
+
   // Evaluate at maturity, or take an early (interim) look
-  const evaluate = (at?: string) =>
-    run(async () => {
+  const evaluate = async (at?: string) => {
+    let left: Readiness[] = [];
+    await run(async () => {
       setNote("Evaluating…");
       const result = await call("/experiments/evaluate", "POST", at ? { at } : {}).finally(() => setNote(null));
       setDecisions(result.decisions);
-      setNote(at ? "Interim look recorded. A final verdict, once it exists, stays on screen." : "Evaluation saved.");
+      // The experiments that were left out, and why
+      left = result.skipped ?? [];
+      setSkipped(left);
+      setNote((at ? "Interim look recorded. A final verdict, once it exists, stays on screen." : "Evaluation saved.") +
+        (left.length ? ` ${left.length} experiment${left.length === 1 ? " was" : "s were"} skipped: see below.` : ""));
+      await loadReadiness();
     });
+    // A message that stays until it is closed, so a skipped experiment is not missed
+    if (left.length) await run(() => Promise.reject(new Error("Skipped, not ready: " + left.map((r) => r.message).join(" | "))));
+  };
   // Ask who a rollout could reach
   const rollout = (id: string) =>
     run(async () => {
@@ -89,12 +113,23 @@ export default function Results() {
         </div>
         {canEvaluate && (
           <div className="actions">
-            <button className="primary" onClick={() => evaluate()}>Evaluate at maturity</button>
-            <button onClick={() => evaluate("2026-01-08T10:00:00")}>Early look (day 3, interim)</button>
+            <button className="primary" disabled={!anyReady} title={anyReady ? undefined : "No experiment is frozen, assigned and health-checked yet"}
+              onClick={() => evaluate()}>Evaluate at maturity</button>
+            <button disabled={!anyReady} title={anyReady ? undefined : "No experiment is frozen, assigned and health-checked yet"}
+              onClick={() => evaluate("2026-01-08T10:00:00")}>Early look (day 3, interim)</button>
           </div>
         )}
       </div>
       {note && <p className="note">{note}</p>}
+      {/* Experiments that cannot be evaluated yet, and what each one is waiting for */}
+      {canEvaluate && (skipped.length > 0 || waiting.length > 0) && (
+        <div className="note warn">
+          <strong>{skipped.length > 0 ? "Skipped in this evaluation" : "Not ready to evaluate"}</strong>
+          <ul style={{ margin: "6px 0 0", paddingLeft: 20 }}>
+            {(skipped.length > 0 ? skipped : waiting).map((r) => <li key={r.experiment_id}>{r.message}</li>)}
+          </ul>
+        </div>
+      )}
       {decisions.length === 0 && <div className="empty">No evaluation yet.</div>}
 
       {decisions.map((d) => {

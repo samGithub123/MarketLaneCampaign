@@ -1,4 +1,4 @@
-"""Create one saved, approved, frozen and assigned experiment for each testable customer group.
+"""Create one saved, approved, frozen, assigned and health-checked experiment for each testable customer group.
 
 Run from codebase/backend:  .venv\\Scripts\\python -m app.modules.simulation.setup_experiments
 
@@ -109,6 +109,12 @@ def ensure_experiment(client, cluster_id: int, reader=own_reader) -> str:
                                 {"e": experiment_id, "v": version}).scalar_one()
     if not assigned:
         call(client, "post", f"/experiments/{experiment_id}/versions/{version}/assign", Role.MANAGER)
+    # The health checks must be on record before the experiment can be simulated and evaluated
+    with reader() as conn:
+        checked = conn.execute(text("SELECT count(*) FROM experiment.diagnostics WHERE experiment_id = :e AND experiment_version = :v "
+                                    "AND kind IN ('SRM', 'POWER', 'IDENTICAL_VARIANTS')"), {"e": experiment_id, "v": version}).scalar_one()
+    if not checked:
+        call(client, "post", f"/experiments/{experiment_id}/versions/{version}/diagnostics", Role.MANAGER)
     return experiment_id
 
 

@@ -226,7 +226,7 @@ function Lab() {
       )}
 
       {/* Verdicts for all experiments */}
-      <Results />
+      <Results refresh={rows} />
       {toast}
     </>
   );

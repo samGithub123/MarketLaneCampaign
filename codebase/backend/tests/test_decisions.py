@@ -27,6 +27,8 @@ def remove_evaluation_audit_rows():
 
 def evaluated(conn, **body):
     experiment_id, assigned = frozen_and_assigned()
+    # The health checks must be on record before an experiment can be evaluated
+    assert call("post", f"/experiments/{experiment_id}/versions/1/diagnostics", Role.ANALYST).status_code == 200
     runner.simulate_experiment(conn, experiment_id, 1, "trc_test")
     response = call("post", "/experiments/evaluate", Role.ANALYST, json=body)
     assert response.status_code == 200, response.text
@@ -69,7 +71,7 @@ def test_viewers_can_read_but_not_evaluate(conn):
 
 def test_nothing_to_evaluate_is_refused(conn):
     refused = call("post", "/experiments/evaluate", Role.ANALYST, json={})
-    assert refused.status_code == 409 and refused.json()["detail"]["reasons"] == ["NO_OUTCOMES"]
+    assert refused.status_code == 409 and refused.json()["detail"]["reasons"] == ["NO_EXPERIMENTS"]
 
 
 def test_saved_verdicts_cannot_be_edited(conn):
