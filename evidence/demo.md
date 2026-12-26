@@ -2,7 +2,7 @@
 
 - **Code revision:** run `git log --oneline -1`.
 - **Clean start:** [codebase/README.md](../codebase/README.md), then [COMMANDS.md](../COMMANDS.md).
-- **Actual model interaction:** OpenAI `gpt-4o-mini` in the Marketing AI page ([marketing_questions.md](marketing_questions.md)).
+- **Actual model interaction:** OpenAI `gpt-4o-mini` in the Marketing AI page. [marketing_questions.md](marketing_questions.md) was recorded with the previous assistant.
 - **Versions:** features `customer_features_v1`, clustering `kmeans_v1` (run `run_046760e57cad`), plans version 1, simulator `sim-policy-1.0`, seed 20260105.
 - **Clocks:** experiments use the 2026-01 lab clock; live email uses the real time.
 
@@ -36,7 +36,7 @@
 | Stock, budget, metric input | `.venv\Scripts\python -m pytest -q tests/test_offers.py tests/test_evaluation.py` |
 
 ## Recovery
-- Assistant unavailable: show [marketing_questions.md](marketing_questions.md).
+- Assistant unavailable: show [marketing_questions.md](marketing_questions.md), saying it is from the previous assistant.
 - Email not arriving: check spam, then show [live_send_receipt.md](live_integration_receipts/live_send_receipt.md).
 
 ## Known limitations

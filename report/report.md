@@ -159,7 +159,9 @@ The planning rule (100 per arm, based on purchase rate) was too weak for a money
 
 ## 6. Guardrails, failures and replay
 
-All 24 required cases are recorded as PASS, each with its limits, in `evidence/scenario_results.csv`. 324 automated tests pass on the final working copy. The 24 cases did not change; the later additions are the Evaluate gate (only frozen, assigned and health-checked experiments are simulated and evaluated, and skipped ones are reported), a sign-in requirement on the groups route, and tests for each refused out-of-order step and role.
+All 24 required cases are recorded as PASS, each with its limits, in `evidence/scenario_results.csv`. 317 automated tests pass on the final working copy. The 24 cases did not change; the later additions are the Evaluate gate (only frozen, assigned and health-checked experiments are simulated and evaluated, and skipped ones are reported), a sign-in requirement on the groups route, and tests for each refused out-of-order step and role.
+
+**The assistant was replaced after 19 December** with a simpler tool-calling agent (LangGraph, eight read-only queries). It keeps the pattern refusals, the audit entry, usage logging and the daily call limit. It no longer checks the model's wording, and it has not been evaluated on the 20 questions. On 27 December a new environment installed from the submission ZIP passed all the tests then in place (314) against the existing database.
 
 **Clean start rehearsed on 19 December (before those additions):** the submission ZIP was unpacked, installed into a new environment and loaded into an empty database. All tests passed, the website built, and the results and decision files came out identical to the submitted ones.
 
@@ -172,7 +174,7 @@ All 24 required cases are recorded as PASS, each with its limits, in `evidence/s
 | Budget or provider limit | At most 3 attempts; then stays queued with the reason | SC23 |
 | Synthetic identity reaches live mode | Refused before the provider is contacted | SC16 |
 | One mailbox under two personas | One person, one weekly cap | SC17 |
-| Unapproved discount, prompt injection | Refused and logged; the model can only name a listed query | SC18 |
+| Unapproved discount, prompt injection | Refused and logged; the model can only run the listed read-only queries | SC18 |
 | Viewer tries to approve or launch | 403 from the server, with an audit record | SC24 |
 | Future data, duplicate sessions | Cutoff views and deduplication | SC21 |
 | Uneven split, repeated peeking | Ratio check; early looks cannot name a winner | SC22 |
@@ -185,7 +187,7 @@ All 24 required cases are recorded as PASS, each with its limits, in `evidence/s
 |---|---|---|
 | Two workers checked the budget at the same moment | 4 messages sent with money for 3 | Lock and in-flight reservation; re-run sends exactly 3 |
 | Email connection did not check the server certificate | Credentials exposed to interception | Verified TLS |
-| Assistant sent group numbers and words in unexpected forms | 16 of 20 questions correct | Parameters cleaned and filled from the question: 20 of 20 |
+| Previous assistant sent group numbers and words in unexpected forms | 16 of 20 questions correct | Parameters cleaned and filled from the question: 20 of 20 |
 | Verdicts were computed but never saved | 2 questions had no answer | Save step added |
 
 ## 7. Live tools, cost and capacity
@@ -205,7 +207,7 @@ The message was labelled a **fixture**, not a winner. Gmail does not report deli
 
 ### Measured use and cost
 
-Prices read 19 December 2026; USD 1 = INR 92.31.
+Prices read 19 December 2026; USD 1 = INR 92.31. Model use, latency and the model comparison below were measured with the previous assistant. One question to the new one can take more than two calls.
 
 | Item | Measured | Cost |
 |---|---|---|
@@ -225,7 +227,7 @@ Prices read 19 December 2026; USD 1 = INR 92.31.
 | Cost for the 20 | USD 0.0014 | 0 per call (hardware not counted) |
 | Data leaves the computer | Yes | No |
 
-The hosted model was chosen for accuracy. It is marked deprecated by its provider, so a successor must pass the same questions.
+The hosted model was chosen for accuracy. It is marked deprecated by its provider, so a successor should be tested on the same questions.
 
 ### Projections (estimates, not run)
 
@@ -253,7 +255,7 @@ The hosted model was chosen for accuracy. It is marked deprecated by its provide
 | 2 | Test group-specific messages, one change at a time | The hypotheses are still untested |
 | 3 | Add hosted data and a public link address; invite external test recipients | Completes the live proof |
 | 4 | Add a background worker, bounce reading and reconciliation of unknown sends | Needed before unattended use |
-| 5 | Replace the deprecated model and re-run the 20 questions | Avoids an unplanned outage |
+| 5 | Evaluate the new assistant on the 20 questions, measure its cost, and replace the deprecated model | Its accuracy and cost per question are unmeasured |
 
 ### Residual risks and limitations
 
@@ -264,7 +266,7 @@ The hosted model was chosen for accuracy. It is marked deprecated by its provide
 | Low group separation | Group names are working labels |
 | Consent history unknown | Only the latest snapshot can be checked |
 | Manual sending and local hosting | Not ready for production load or availability |
-| Assistant wording check | Would not catch two real numbers swapped; records are shown beside answers |
+| Assistant wording is not checked | A wrong number or delivery claim can appear; the records of the last query are shown beside the answer |
 | Same person with two mailboxes | Cannot be detected |
 
 **Where the proof is:** `product.md`, `architecture.md`, and `evidence/` (data audit, profiles, frozen plan, results, scenarios, trace, cost ledgers, redacted live receipts, demo script).

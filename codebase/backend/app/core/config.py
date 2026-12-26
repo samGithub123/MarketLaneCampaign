@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     # OpenAI model to call
     openai_model: str = "gpt-4o-mini"
+    # The assistant stops calling the model after this many calls in a day
+    max_model_calls_per_day: int = 200
 
 
 # Real addresses that may receive LIVE_TEST email, separated by commas (set in .env only)

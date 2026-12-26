@@ -49,7 +49,7 @@ A new database has the source data but no groups, users or experiments. From `co
 .venv\Scripts\python -m app.modules.simulation.setup_experiments    # four approved, frozen, assigned experiments
 .venv\Scripts\python -m app.modules.simulation.runner               # simulated responses
 .venv\Scripts\python -m app.modules.experiment.save_verdicts        # verdicts
-.venv\Scripts\python -m pytest -q                                   # expected: 324 passed
+.venv\Scripts\python -m pytest -q                                   # expected: 317 passed
 ```
 The setup script reuses the recorded campaign IDs, so arms, outcomes and verdicts match `evidence/`.
 The live test recipients and the sends made to them are not recreated: they are private to the original database.

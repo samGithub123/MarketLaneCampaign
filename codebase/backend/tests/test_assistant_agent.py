@@ -11,6 +11,7 @@ from sqlalchemy import text
 # The rolled-back connection and the request helper
 from tests.test_approval_flow import call, conn, remove_logged_refusals  # noqa: F401
 # The code being tested
+from app.core.config import settings
 from app.core.security import Role
 from app.db.session import engine
 from app.main import app
@@ -28,6 +29,15 @@ def remove_question_audit_rows():
     yield
     with engine.begin() as own:
         own.execute(text("DELETE FROM audit.trace_log WHERE id > :last AND action = 'ASSISTANT_QUESTION'"), {"last": last})
+
+
+@pytest.fixture(autouse=True)
+def usage(monkeypatch):
+    # Keep pretend calls out of the real usage table, and start each test with none counted
+    rows = []
+    monkeypatch.setattr(simple_agent, "log_usage", rows.append)
+    monkeypatch.setattr(simple_agent, "calls_today", lambda: len(rows))
+    return rows
 
 
 def logged(trace_id):
@@ -76,6 +86,22 @@ def test_an_answered_question_is_logged_without_any_address(monkeypatch):
     result = simple_agent.answer_question("Which campaigns did someone@example.com get?", VIEWER)
     row = logged(result["trace_id"])
     assert row.outcome == "ALLOWED" and "campaign_status" in row.detail and "@" not in row.detail
+    assert simple_agent.PROMPT_VERSION in row.detail
+
+
+def test_every_model_call_is_logged(monkeypatch, usage):
+    monkeypatch.setattr(simple_agent, "ChatOpenAI", PretendModel)
+    result = simple_agent.answer_question("Which campaigns are approved?", VIEWER)
+    assert [r["status"] for r in usage] == ["OK", "OK"] and {r["trace_id"] for r in usage} == {result["trace_id"]}
+
+
+@pytest.mark.parametrize("limit", [0, 1])
+def test_no_call_is_made_over_the_daily_limit(monkeypatch, usage, limit):
+    monkeypatch.setattr(simple_agent, "ChatOpenAI", PretendModel)
+    monkeypatch.setattr(settings, "max_model_calls_per_day", limit)
+    result = simple_agent.answer_question("Which campaigns are approved?", VIEWER)
+    assert result["reason"] == "MODEL_LIMIT" and len(usage) == limit
+    assert logged(result["trace_id"])[:2] == ("BLOCKED", "MODEL_LIMIT")
 
 
 def test_the_route_needs_a_login(conn, monkeypatch):

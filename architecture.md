@@ -65,7 +65,7 @@ flowchart LR
 
 - **Cutoff:** features read views that expose only what was known before 2026-01-01 00:00 IST; a status not yet known stays `UNKNOWN_ASOF`.
 - **Deduplication:** one row per `session_id` (372 exact repeats removed). Each table is summarised per customer before joining.
-- **Versions:** `customer_features_v1`, `kmeans_v1` (run `run_046760e57cad`), plan version 1, `sim-policy-1.0` with a configuration hash.
+- **Versions:** `customer_features_v1`, `kmeans_v1` (run `run_046760e57cad`), plan version 1, `sim-policy-1.0` with a configuration hash, assistant prompt `agent_v1`, model `gpt-4o-mini` (the exact model version is logged with each call).
 - **IDs:** `trace_id` links an action to its records; stable `event_id` and unique `idempotency_key` stop double counting.
 
 Migrations are explained line by line in [SQL_EXPLAINED.md](database/SQL_EXPLAINED.md).
@@ -133,7 +133,7 @@ There is **no background worker**: `python -m app.modules.delivery.live run` pro
 | Integration | Use | Protection |
 |---|---|---|
 | Gmail SMTP | Confirmation and campaign email | App password in `.env`; certificate-verified TLS; allowlist checked before connecting |
-| OpenAI `gpt-4o-mini` | Choosing queries and writing the answer | Server-side key; 30-second timeout; step limit per question; queries are read-only |
+| OpenAI `gpt-4o-mini` | Choosing queries and writing the answer | Server-side key; 30-second timeout; step limit per question; daily call limit; queries are read-only |
 
 - **Sign-in:** salted password hashes; HS256 token, 60-minute life; role checked on the server.
 - **Links:** signed with a key derived from, but different to, the login secret; carry only internal IDs; expire (72 hours, opt-out 90 days); opening a link changes nothing, only pressing the button does.
@@ -161,16 +161,16 @@ Before the model is called, email addresses are removed from the question, and i
 2. Each query runs on a read-only connection with the user's role: `why_excluded` is refused to viewers, and viewers get counts without customer IDs.
 3. The results go back to the model, which calls another query or writes the answer. A limit of 10 graph steps stops a loop.
 4. The page shows the answer with the records of the last query made.
-5. Each answered or refused question is written to `audit.trace_log` with its trace ID; an answered one lists the queries used.
+5. Each answered or refused question is written to `audit.trace_log` with its trace ID; an answered one lists the queries used and the prompt version.
+6. Every model call is logged in `audit.model_usage`, and calls stop at `MAX_MODEL_CALLS_PER_DAY` (default 200).
 
-The system prompt asks the model to use only returned facts, to name the data mode and not to invent dates. These are instructions, not checks.
+The system prompt is a versioned file ([agent_v1.txt](codebase/backend/app/modules/assistant/prompts/agent_v1.txt)). It asks the model to use only returned facts, to name the data mode and not to invent dates. These are instructions, not checks.
 
 **Limits compared with the previous assistant**
 
 - The refusal patterns catch only common wordings. The model has no "action" choice to catch the rest; it still cannot change business records, because it has only the read-only queries.
 - The wording is not checked, so a wrong number or a false delivery claim can reach the page. The records are shown beside the answer.
-- There is no daily call limit.
-- Model calls are not logged in `audit.model_usage`, so the cost report does not count them. A question that fails with an error is not in the audit log.
+- A question that fails with an error is not in the audit log, though its model calls are logged.
 - There is no evaluation set. The automated tests cover the queries, the route's sign-in, the refusals, the audit entry and one pass through the graph with a pretend model, not answer quality.
 
 ## Deployment, observability and costs
@@ -181,7 +181,7 @@ The system prompt asks the model to use only returned facts, to name the data mo
 
 **Modes:** fixture (pretend provider, tests), local (database, simulator), live (Gmail, OpenAI).
 
-**Observability:** `audit.trace_log`, `trace.jsonl` export, model usage and cost ledgers, delivery status page. The assistant writes to the audit log but not to the model usage table.
+**Observability:** `audit.trace_log`, `trace.jsonl` export, model usage and cost ledgers, delivery status page.
 
 Measured on 19 December 2026, with the previous assistant:
 
@@ -196,8 +196,8 @@ Measured on 19 December 2026, with the previous assistant:
 
 ## Validation evidence and remaining risks
 
-- **Tests:** 314 automated tests pass after the assistant was replaced (324 before; 302 at the clean-install rehearsal on 19 December; the clean install has not been repeated). Scenario tests are spread across the test files and mapped per scenario.
-- **Scenarios:** SC01–SC24 recorded in [scenario_results.csv](evidence/scenario_results.csv) with limits. The assistant parts of SC18, SC20 and SC23 were recorded with the previous assistant: SC18 refusals apply again (the test is now `tests/test_assistant_agent.py`), but the wording check in SC20 and the daily limit in SC23 no longer exist.
+- **Tests:** 317 automated tests pass after the assistant was replaced (324 before; 302 at the clean-install rehearsal on 19 December; the clean install has not been repeated). Scenario tests are spread across the test files and mapped per scenario.
+- **Scenarios:** SC01–SC24 recorded in [scenario_results.csv](evidence/scenario_results.csv) with limits. The assistant parts of SC18, SC20 and SC23 were recorded with the previous assistant: the SC18 refusals and SC23 daily limit apply again (tested in `tests/test_assistant_agent.py`), but the wording check in SC20 no longer exists.
 - **Changed inputs:** seed, uplift, fatigue (simulation); stock, budget, offer and metric values (tests).
 
 **Failures found and fixed during the build**

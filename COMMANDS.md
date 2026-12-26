@@ -264,7 +264,7 @@ Two-worker check (`python -m app.modules.delivery.concurrency_check`): it saves 
 
 ## Phase 8 · AI marketing assistant
 
-Needs `OPENAI_API_KEY` in `codebase/.env`.
+Needs `OPENAI_API_KEY` in `codebase/.env`. Optional: `MAX_MODEL_CALLS_PER_DAY` (default 200).
 
 ```powershell
 cd codebase\backend
@@ -290,7 +290,7 @@ cd codebase\backend
 .venv\Scripts\python -m app.modules.benchmark
 # Cost ledger and projections: evidence/tool_cost_ledger.csv and cost_report.md
 .venv\Scripts\python -m app.modules.cost_report
-# All tests (expected: 324 passed)
+# All tests (expected: 317 passed)
 .venv\Scripts\python -m pytest -q
 ```
 

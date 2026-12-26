@@ -93,7 +93,7 @@ Groups overlap: average assignment confidence is about 0.3 for the four large gr
 | FR-09 | Real email to consenting test recipients | MVP | Given an opted-out recipient, the queued message is blocked | Implemented |
 | FR-10 | Recipient interaction and opt-out | MVP | Given two presses of one link, one event is stored | Implemented |
 | FR-11 | At least two classmates from other teams as recipients | MVP | Two verified external recipients receive and act | **Not done**: tested with the developer's own mailboxes |
-| FR-12 | Read-only marketing questions with evidence | MVP | Given "launch the campaign", it is refused | Implemented for a fixed set of 7 queries |
+| FR-12 | Read-only marketing questions with evidence | MVP | Given "launch the campaign", it is refused | Implemented for a fixed set of 8 queries |
 | FR-13 | Four roles with backend authorisation | MVP | Given a viewer approving, the server returns 403 and logs it | Implemented |
 | FR-14 | Two live capabilities beyond the model | MVP | Hosted data or auth, plus external messaging | **Partial**: external email only; the database is local |
 | FR-15 | Route excluded ticket holders to service | Optional | A service task is created | Partial: the reason is named, nothing is sent |
@@ -142,9 +142,9 @@ Settings: [simulation_policy.md](evidence/simulation_policy.md).
 
 ## Marketing question interface
 
-Supported: sends on a date; the response funnel by group; which message to scale; why a customer was excluded; pending or failed sends; live activity; campaign status. The model only picks one of these fixed read-only queries and words the answer; it cannot write SQL or change data. Each answer shows its records, mode and trace ID. Dates are business dates for simulated data and real dates for live data. Unknown information is answered as unknown. Action requests and attempts to reveal secrets are refused before the model is called.
+Supported: sends on a date; the response funnel by group; which message to scale; why a customer was excluded; pending or failed sends; live activity; campaign status. It also answers what one named campaign sent. The model calls one or more of these eight fixed read-only queries and writes the answer; it cannot write SQL or change data. Each answer shows the records of the last query, their mode and a trace ID. The wording is not checked against the records. Dates are business dates for simulated data and real dates for live data. Unknown information is answered as unknown. Common action requests and attempts to reveal secrets are refused by pattern before the model is called, and each question is written to the audit log.
 
-Evaluation: 20 of 20 questions passed ([marketing_questions.md](evidence/marketing_questions.md)).
+Evaluation: the previous assistant passed 20 of 20 questions ([marketing_questions.md](evidence/marketing_questions.md)). The current one has not been evaluated on them.
 
 ## States, business rules and edge cases
 
@@ -188,8 +188,8 @@ Actual behaviour, evidence and the limit of each case: [scenario_results.csv](ev
 | Recipients | Allowlist, confirmation, opt-out; addresses stay in the local database |
 | Reliability | One logical send per campaign, person, message and week; marked before the provider call |
 | Audit | Trace ID on actions; refusals logged; [trace.jsonl](evidence/trace.jsonl) exported |
-| Latency | Median 1.5 s per routed question; 50,000 simulated outcomes in 1.1 s |
-| Cost | INR 500 ceiling for sends; 200 model calls a day; INR 0.49 model spend measured |
+| Latency | Median 1.5 s per routed question with the previous assistant; 50,000 simulated outcomes in 1.1 s |
+| Cost | INR 500 ceiling for sends; 200 model calls a day; INR 0.49 model spend measured before the assistant was replaced |
 
 ## Dependencies, assumptions and final limitations
 
@@ -204,4 +204,4 @@ Actual behaviour, evidence and the limit of each case: [scenario_results.csv](ev
 - Enough statistical power: the tests can usually detect INR 76–115, not the planned INR 25.
 - Unattended scheduling, live push, and load on a running multi-user service.
 
-`gpt-4o-mini` is marked deprecated by OpenAI; a replacement must pass the 20 questions again.
+`gpt-4o-mini` is marked deprecated by OpenAI; a replacement should be evaluated on the 20 questions.
