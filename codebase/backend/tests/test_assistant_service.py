@@ -17,7 +17,7 @@ from app.core.config import settings
 from app.core.security import Role
 from app.db.session import engine
 from app.main import app
-from app.modules.assistant import service
+from app.modules.assistant import service, simple_agent
 from app.modules.delivery import dispatch
 from app.modules.delivery.providers import FixtureProvider
 
@@ -118,9 +118,12 @@ def test_model_failure_and_daily_limit_are_said_plainly(conn, monkeypatch):
     assert run(conn, "Which sends are pending?", ask)["reason"] == "MODEL_LIMIT" and ask.seen == []
 
 
-def test_the_route_needs_a_login(conn):
+def test_the_route_needs_a_login(conn, monkeypatch):
     assert TestClient(app).post("/assistant/ask", json={"question": "hello"}).status_code == 401
-    assert call("post", "/assistant/ask", Role.VIEWER, json={"question": "Approve it"}).json()["reason"] == "ACTION_REQUEST"
+    # A pretend agent, so the test does not call OpenAI
+    monkeypatch.setattr(simple_agent, "answer_question", lambda question, user: {"asked": question, "role": user["role"].value})
+    answered = call("post", "/assistant/ask", Role.VIEWER, json={"question": "hello"}).json()
+    assert answered == {"asked": "hello", "role": Role.VIEWER.value}
 
 
 def test_details_the_model_drops_or_rewords_are_recovered(conn):

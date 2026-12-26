@@ -101,6 +101,47 @@ def sends_on_date(conn, role: Role, on: str) -> dict:
                      "Accepted by the provider does not mean delivered or read."])
 
 
+def campaign_sends(conn, role: Role, campaign_name: str) -> dict:
+    """Every date one campaign sent on, simulated and live listed separately. Takes a campaign name or ID."""
+    wanted = " ".join(str(campaign_name).split()).lower()
+    campaigns = conn.execute(text("SELECT campaign_id, name FROM campaign.campaigns ORDER BY name, campaign_id")).all()
+    # An exact name or ID wins; otherwise any name containing the words
+    matches = ([c for c in campaigns if wanted in (c.name.lower(), c.campaign_id.lower())]
+               or [c for c in campaigns if wanted and wanted in c.name.lower()])
+    if not matches:
+        return unknown("campaign_sends", f"There is no campaign called '{str(campaign_name)[:60]}'.", ["campaign.campaigns"])
+    if len(matches) > 1:
+        return evidence("campaign_sends", "NONE", "Which campaign? " + ", ".join(f"{c.name} ({c.campaign_id})" for c in matches) + ".",
+                        sources=["campaign.campaigns"], status="AMBIGUOUS")
+    campaign = matches[0]
+    simulated = conn.execute(text(
+        "SELECT e.event_time::date AS day, count(DISTINCT e.assignment_id) AS sent FROM sim.events e "
+        "JOIN experiment.assignments a USING (assignment_id) "
+        "JOIN experiment.plans p ON p.experiment_id = a.experiment_id AND p.version = a.experiment_version "
+        "WHERE e.event_type = 'SENT' AND p.campaign_id = :c AND e.run_id = ANY(:runs) "
+        "GROUP BY day ORDER BY day"), {"c": campaign.campaign_id, "runs": list(chosen_runs(conn).values())}).mappings().all()
+    live = conn.execute(text(
+        "SELECT (COALESCE(accepted_at, queued_at) AT TIME ZONE 'Asia/Kolkata')::date AS day, state, count(*) AS sent "
+        "FROM delivery.sends WHERE campaign_id = :c GROUP BY day, state ORDER BY day, state"),
+        {"c": campaign.campaign_id}).mappings().all()
+    accepted = sum(r["sent"] for r in live if r["state"] in ("ACCEPTED", "DELIVERED"))
+    live_total = sum(r["sent"] for r in live)
+    simulated_total = sum(r["sent"] for r in simulated)
+    sources = ["campaign.campaigns", "sim.events (SENT)", "delivery.sends"]
+    if not simulated and not live:
+        return unknown("campaign_sends", f"No sends are recorded for {campaign.name}.", sources)
+    rows = ([{"mode": "SIMULATED", "date": str(r["day"]), "state": "SENT", "messages": r["sent"]} for r in simulated]
+            + [{"mode": "LIVE_TEST", "date": str(r["day"]), "state": r["state"], "messages": r["sent"]} for r in live])
+    dates = ", ".join(sorted({r["date"] for r in rows}))
+    return evidence("campaign_sends", "SIMULATED and LIVE_TEST, listed separately",
+                    f"{campaign.name}: SIMULATED messages sent: {simulated_total}. LIVE_TEST emails accepted by the provider: "
+                    f"{accepted} of {live_total} live send(s). Dates: {dates}.",
+                    {"campaign": campaign.name, "campaign_id": campaign.campaign_id, "simulated_sent": simulated_total,
+                     "live_accepted": accepted, "live_sends": live_total}, rows, sources,
+                    ["Simulated dates use the 2026-01 lab clock; live dates are real.",
+                     "Accepted by the provider does not mean delivered or read."])
+
+
 def chosen_runs(conn) -> dict:
     """For each experiment, the one simulation run to read: the one its verdict used, else the newest."""
     runs = {r.experiment_id: r.run_id for r in conn.execute(text(
@@ -275,6 +316,7 @@ def campaign_status(conn, role: Role, group=None) -> dict:
 # The only things the assistant can do, with the parameters each accepts
 TOOLS = {
     "sends_on_date": (sends_on_date, ("on",)),
+    "campaign_sends": (campaign_sends, ("campaign_name",)),
     "response_funnel": (response_funnel, ("group", "who")),
     "which_to_scale": (which_to_scale, ("group",)),
     "why_excluded": (why_excluded, ("customer_id",)),

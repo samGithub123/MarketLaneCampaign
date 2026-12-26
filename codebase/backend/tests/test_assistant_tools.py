@@ -67,6 +67,24 @@ def test_sends_on_a_date_keep_simulated_and_live_apart(conn):
     assert live["facts"] == {"simulated_sent": 0, "live_accepted": 1, "live_sends": 1}
 
 
+def test_one_campaigns_sends_are_found_by_name_without_a_date(conn):
+    evaluated(conn)
+    # The same counts as asking by date, for the one campaign asked about
+    first = ask(conn, "sends_on_date", on="2026-01-05")["rows"][0]
+    found = ask(conn, "campaign_sends", campaign_name=first["campaign_id"].lower())
+    assert found["status"] == "OK" and found["facts"]["live_sends"] == 0
+    assert found["facts"]["simulated_sent"] == sum(r["messages"] for r in found["rows"]) >= first["sent"]
+    assert "2026-01-05" in [r["date"] for r in found["rows"]]
+    # A live email shows up under its own campaign, on its real date
+    _, campaign_id, _ = queued(conn)
+    dispatch.process_due(tx_for(conn), FixtureProvider(), NOON)
+    conn.execute(text("UPDATE delivery.sends SET accepted_at = :at"), {"at": NOON})
+    live = ask(conn, "campaign_sends", campaign_name=campaign_id)
+    assert live["facts"]["live_accepted"] == 1
+    assert [r["date"] for r in live["rows"] if r["mode"] == "LIVE_TEST"] == ["2026-12-19"]
+    assert ask(conn, "campaign_sends", campaign_name="no such campaign")["status"] == "UNKNOWN"
+
+
 def test_why_excluded_gives_reason_codes_and_is_not_for_viewers(conn):
     opted_out = conn.execute(text("SELECT customer_id FROM source.channel_consents WHERE channel = 'EMAIL' AND status = 'OPTED_OUT' "
                                   "ORDER BY customer_id LIMIT 1")).scalar_one()
