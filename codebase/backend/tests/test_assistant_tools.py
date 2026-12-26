@@ -48,6 +48,20 @@ def test_who_lists_ids_for_analysts_and_counts_only_for_viewers(conn):
     assert hidden["facts"]["matching"] == listed["facts"]["matching"] and "CU0" not in str(hidden)
 
 
+def test_who_keeps_control_apart_from_the_messaged_customers(conn):
+    evaluated(conn)
+    answer = ask(conn, "response_funnel", group=1, who="purchased")
+    by_arm = answer["facts"]["matching_by_arm"]
+    assert sum(by_arm.values()) == answer["facts"]["matching"]
+    assert f"of the customers sent a message, {by_arm['A'] + by_arm['B']} purchased" in answer["summary"]
+    assert f"CONTROL, who got no message, counted separately: {by_arm['CONTROL']}." in answer["summary"]
+
+
+def test_an_unknown_customer_is_not_described_as_excluded(conn):
+    answer = ask(conn, "why_excluded", customer_id="CU999999")
+    assert answer["status"] == "UNKNOWN" and "no exclusion to explain" in answer["summary"]
+
+
 def test_scale_answers_separate_leader_from_winner(conn):
     _, _, [decision] = evaluated(conn)
     [row] = ask(conn, "which_to_scale", group=1)["rows"]

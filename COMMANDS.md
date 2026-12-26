@@ -290,7 +290,7 @@ cd codebase\backend
 .venv\Scripts\python -m app.modules.benchmark
 # Cost ledger and projections: evidence/tool_cost_ledger.csv and cost_report.md
 .venv\Scripts\python -m app.modules.cost_report
-# All tests (expected: 317 passed)
+# All tests (expected: 319 passed)
 .venv\Scripts\python -m pytest -q
 ```
 

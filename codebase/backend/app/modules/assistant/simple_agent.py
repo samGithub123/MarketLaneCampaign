@@ -30,7 +30,7 @@ from app.db.session import engine
 from app.modules.assistant import tools as queries
 
 # The prompt is a file with its version in the name. To change the wording, add a new file and point this at it.
-PROMPT_VERSION = "agent_v1"
+PROMPT_VERSION = "agent_v2"
 SYSTEM_PROMPT = (Path(__file__).with_name("prompts") / f"{PROMPT_VERSION}.txt").read_text(encoding="utf-8")
 
 

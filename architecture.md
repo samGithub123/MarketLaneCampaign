@@ -65,7 +65,7 @@ flowchart LR
 
 - **Cutoff:** features read views that expose only what was known before 2026-01-01 00:00 IST; a status not yet known stays `UNKNOWN_ASOF`.
 - **Deduplication:** one row per `session_id` (372 exact repeats removed). Each table is summarised per customer before joining.
-- **Versions:** `customer_features_v1`, `kmeans_v1` (run `run_046760e57cad`), plan version 1, `sim-policy-1.0` with a configuration hash, assistant prompt `agent_v1`, model `gpt-4o-mini` (the exact model version is logged with each call).
+- **Versions:** `customer_features_v1`, `kmeans_v1` (run `run_046760e57cad`), plan version 1, `sim-policy-1.0` with a configuration hash, assistant prompt `agent_v2`, model `gpt-4o-mini` (the exact model version is logged with each call).
 - **IDs:** `trace_id` links an action to its records; stable `event_id` and unique `idempotency_key` stop double counting.
 
 Migrations are explained line by line in [SQL_EXPLAINED.md](database/SQL_EXPLAINED.md).
@@ -164,7 +164,7 @@ Before the model is called, email addresses are removed from the question, and i
 5. Each answered or refused question is written to `audit.trace_log` with its trace ID; an answered one lists the queries used and the prompt version.
 6. Every model call is logged in `audit.model_usage`, and calls stop at `MAX_MODEL_CALLS_PER_DAY` (default 200).
 
-The system prompt is a versioned file ([agent_v1.txt](codebase/backend/app/modules/assistant/prompts/agent_v1.txt)). It asks the model to use only returned facts, to name the data mode and not to invent dates. These are instructions, not checks.
+The system prompt is a versioned file ([agent_v2.txt](codebase/backend/app/modules/assistant/prompts/agent_v2.txt)). It asks the model to use only returned facts, to name the data mode and not to invent dates. These are instructions, not checks.
 
 **Limits compared with the previous assistant**
 
@@ -196,7 +196,7 @@ Measured on 19 December 2026, with the previous assistant:
 
 ## Validation evidence and remaining risks
 
-- **Tests:** 317 automated tests pass after the assistant was replaced (324 before; 302 at the clean-install rehearsal on 19 December; the clean install has not been repeated). Scenario tests are spread across the test files and mapped per scenario.
+- **Tests:** 319 automated tests pass after the assistant was replaced (324 before; 302 at the clean-install rehearsal on 19 December; the clean install has not been repeated). Scenario tests are spread across the test files and mapped per scenario.
 - **Scenarios:** SC01–SC24 recorded in [scenario_results.csv](evidence/scenario_results.csv) with limits. The assistant parts of SC18, SC20 and SC23 were recorded with the previous assistant: the SC18 refusals and SC23 daily limit apply again (tested in `tests/test_assistant_agent.py`), but the wording check in SC20 no longer exists.
 - **Changed inputs:** seed, uplift, fatigue (simulation); stock, budget, offer and metric values (tests).
 

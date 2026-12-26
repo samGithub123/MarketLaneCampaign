@@ -207,7 +207,13 @@ def response_funnel(conn, role: Role, group=None, who: str | None = None) -> dic
             return evidence("response_funnel", "SIMULATED", f"I can list: {', '.join(WHO)}.", facts, rows, sources, caveats, "AMBIGUOUS")
         matching = [p for p in people if p[WHO[who]]]
         facts["who"], facts["matching"] = who, len(matching)
-        summary = f"{name} ({experiment.experiment_id}), SIMULATED: {len(matching)} customers {who.replace('_', ' ')}."
+        # CONTROL got no message, so its customers are never added to those who did
+        by_arm = {r["arm"]: sum(p["arm"] == r["arm"] for p in matching) for r in rows}
+        messaged = {arm: count for arm, count in by_arm.items() if arm != "CONTROL"}
+        summary = (f"{name} ({experiment.experiment_id}), SIMULATED: of the customers sent a message, {sum(messaged.values())} "
+                   f"{who.replace('_', ' ')} (" + ", ".join(f"message {arm}: {count}" for arm, count in messaged.items()) + "). "
+                   f"CONTROL, who got no message, counted separately: {by_arm.get('CONTROL', 0)}.")
+        facts["matching_by_arm"] = by_arm
         if may_see_customers(role):
             rows = [{"customer_id": p["customer_id"], "arm": p["arm"]} for p in matching]
         else:
@@ -242,7 +248,7 @@ def why_excluded(conn, role: Role, customer_id: str) -> dict:
     sources = ["source.channel_consents", "campaign.consent_updates", "source.suppression_list", "source.support_tickets",
                "campaign.audience", "campaign.audience_rechecks"]
     if not conn.execute(text("SELECT count(*) FROM source.customers WHERE customer_id = :c"), {"c": customer_id}).scalar_one():
-        return unknown("why_excluded", f"There is no customer {customer_id[:20]}.", ["source.customers"])
+        return unknown("why_excluded", f"There is no customer {customer_id[:20]} in the records, so there is no exclusion to explain.", ["source.customers"])
     # Checked at the lab's experiment start, the time the campaigns use
     start = conn.execute(text("SELECT audit.experiment_start()")).scalar_one()
     now = {channel: eligibility(customer_id, channel, start, conn=conn) for channel in CHANNELS}

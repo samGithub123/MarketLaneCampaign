@@ -159,9 +159,9 @@ The planning rule (100 per arm, based on purchase rate) was too weak for a money
 
 ## 6. Guardrails, failures and replay
 
-All 24 required cases are recorded as PASS, each with its limits, in `evidence/scenario_results.csv`. 317 automated tests pass on the final working copy. The 24 cases did not change; the later additions are the Evaluate gate (only frozen, assigned and health-checked experiments are simulated and evaluated, and skipped ones are reported), a sign-in requirement on the groups route, and tests for each refused out-of-order step and role.
+All 24 required cases are recorded as PASS, each with its limits, in `evidence/scenario_results.csv`. 319 automated tests pass on the final working copy. The 24 cases did not change; the later additions are the Evaluate gate (only frozen, assigned and health-checked experiments are simulated and evaluated, and skipped ones are reported), a sign-in requirement on the groups route, and tests for each refused out-of-order step and role.
 
-**The assistant was replaced after 19 December** with a simpler tool-calling agent (LangGraph, eight read-only queries). It keeps the pattern refusals, the audit entry, usage logging and the daily call limit. It no longer checks the model's wording, and it has not been evaluated on the 20 questions. On 27 December a new environment installed from the submission ZIP passed all the tests then in place (314) against the existing database.
+**The assistant was replaced after 19 December** with a simpler tool-calling agent (LangGraph, eight read-only queries). It keeps the pattern refusals, the audit entry, usage logging and the daily call limit. It no longer checks the model's wording, and on 27 December it passed 18 of the 20 evaluation questions (the previous assistant passed 20): one expects no results for a group that has since been tested, and an out-of-scope question is declined in words rather than with a refusal status. That run used 35 model calls, median 1.3 s, USD 0.0045. On 27 December a new environment installed from the submission ZIP passed all the tests then in place (314) against the existing database.
 
 **Clean start rehearsed on 19 December (before those additions):** the submission ZIP was unpacked, installed into a new environment and loaded into an empty database. All tests passed, the website built, and the results and decision files came out identical to the submitted ones.
 
@@ -255,7 +255,7 @@ The hosted model was chosen for accuracy. It is marked deprecated by its provide
 | 2 | Test group-specific messages, one change at a time | The hypotheses are still untested |
 | 3 | Add hosted data and a public link address; invite external test recipients | Completes the live proof |
 | 4 | Add a background worker, bounce reading and reconciliation of unknown sends | Needed before unattended use |
-| 5 | Evaluate the new assistant on the 20 questions, measure its cost, and replace the deprecated model | Its accuracy and cost per question are unmeasured |
+| 5 | Check the new assistant's wording against its records, and replace the deprecated model | Its answers are not verified; reading them on 27 December found errors that the 20-question score did not catch |
 
 ### Residual risks and limitations
 

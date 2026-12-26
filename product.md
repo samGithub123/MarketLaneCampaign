@@ -144,7 +144,7 @@ Settings: [simulation_policy.md](evidence/simulation_policy.md).
 
 Supported: sends on a date; the response funnel by group; which message to scale; why a customer was excluded; pending or failed sends; live activity; campaign status. It also answers what one named campaign sent. The model calls one or more of these eight fixed read-only queries and writes the answer; it cannot write SQL or change data. Each answer shows the records of the last query, their mode and a trace ID. The wording is not checked against the records. Dates are business dates for simulated data and real dates for live data. Unknown information is answered as unknown. Common action requests and attempts to reveal secrets are refused by pattern before the model is called, and each question is written to the audit log.
 
-Evaluation: the previous assistant passed 20 of 20 questions ([marketing_questions.md](evidence/marketing_questions.md)). The current one has not been evaluated on them.
+Evaluation: the current assistant passed 18 of 20 questions on 27 December 2026 ([marketing_questions.md](evidence/marketing_questions.md)); the previous one passed 20 of 20.
 
 ## States, business rules and edge cases
 
