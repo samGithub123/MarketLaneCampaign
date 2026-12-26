@@ -7,13 +7,13 @@ from pydantic import BaseModel, Field
 # Who is asking
 from app.core.security import current_user
 # The assistant
-from app.modules.assistant import service, simple_agent
+from app.modules.assistant import simple_agent
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
 
 class Question(BaseModel):
-    question: str = Field(min_length=1, max_length=service.MAX_QUESTION)
+    question: str = Field(min_length=1, max_length=500)
 
 
 @router.post("/ask")

@@ -1,8 +1,10 @@
 # MarketLane Campaign Lab — Implemented architecture
 
-Team: TEAM_NAME | Code revision: built on commit `38cf5b5` | Updated: 19 December 2026
+Team: TEAM_NAME | Code revision: built on commit `3220041` and the removal of the previous assistant | Updated: 27 December 2026
 
 Related: [product.md](product.md) · [approach_and_results.pdf](approach_and_results.pdf) · [COMMANDS.md](COMMANDS.md)
+
+The Marketing assistant was replaced after 19 December 2026. The related documents and the files in `evidence/` may still describe the previous one.
 
 ## Architecture diagram and rationale
 
@@ -20,7 +22,7 @@ flowchart LR
   PUB --> DB
   DISP -->|SMTP, verified TLS| G[Gmail]
   G --> R
-  M -->|question routing and wording| O[OpenAI]
+  M -->|tool choice and answer| O[OpenAI]
 ```
 
 | Component | Code |
@@ -33,7 +35,7 @@ flowchart LR
 | Plans, assignment, diagnostics, statistics, decisions | `app/modules/experiment/` |
 | Response simulator (no database, no clock) | `codebase/simulator/marketlane_sim/` |
 | Sending, recipients, links | `app/modules/delivery/`, `app/public_main.py` |
-| Marketing assistant | `app/modules/assistant/` |
+| Marketing assistant (LangGraph agent and its queries) | `app/modules/assistant/simple_agent.py`, `tools.py` |
 | SQL source data, migrations, audit queries | `database/` |
 
 **Choices and alternatives**
@@ -63,7 +65,7 @@ flowchart LR
 
 - **Cutoff:** features read views that expose only what was known before 2026-01-01 00:00 IST; a status not yet known stays `UNKNOWN_ASOF`.
 - **Deduplication:** one row per `session_id` (372 exact repeats removed). Each table is summarised per customer before joining.
-- **Versions:** `customer_features_v1`, `kmeans_v1` (run `run_046760e57cad`), plan version 1, `sim-policy-1.0` with a configuration hash, prompts `router_v1` and `answer_v1`.
+- **Versions:** `customer_features_v1`, `kmeans_v1` (run `run_046760e57cad`), plan version 1, `sim-policy-1.0` with a configuration hash.
 - **IDs:** `trace_id` links an action to its records; stable `event_id` and unique `idempotency_key` stop double counting.
 
 Migrations are explained line by line in [SQL_EXPLAINED.md](database/SQL_EXPLAINED.md).
@@ -131,7 +133,7 @@ There is **no background worker**: `python -m app.modules.delivery.live run` pro
 | Integration | Use | Protection |
 |---|---|---|
 | Gmail SMTP | Confirmation and campaign email | App password in `.env`; certificate-verified TLS; allowlist checked before connecting |
-| OpenAI `gpt-4o-mini` | Question routing and answer wording | Server-side key; daily call limit; output checked |
+| OpenAI `gpt-4o-mini` | Choosing queries and writing the answer | Server-side key; 30-second timeout; step limit per question; queries are read-only |
 
 - **Sign-in:** salted password hashes; HS256 token, 60-minute life; role checked on the server.
 - **Links:** signed with a key derived from, but different to, the login secret; carry only internal IDs; expire (72 hours, opt-out 90 days); opening a link changes nothing, only pressing the button does.
@@ -141,12 +143,35 @@ There is **no background worker**: `python -m app.modules.delivery.live run` pro
 
 ## Marketing assistant
 
-1. Refuse injection or secret requests and action requests by pattern, without calling the model.
-2. The model picks one of seven queries or "none"; only listed names and parameters are accepted. Group and customer IDs and dates are filled from the question.
-3. The server runs the query with the user's role (`why_excluded` is refused to viewers).
-4. The model words the result. If the wording introduces a number not in the records or overclaims delivery, a plain version is shown instead.
+A LangGraph tool-calling agent ([simple_agent.py](codebase/backend/app/modules/assistant/simple_agent.py)). The route `POST /assistant/ask` requires a sign-in and limits a question to 500 characters.
 
-Prompts are versioned files; calls are logged in `audit.model_usage`. The check cannot detect two real numbers swapped, so the records are shown with every answer. Local `llama3.2` was compared: 18 of 20 routed correctly against 20 of 20, twice the latency, no data leaving the computer.
+```mermaid
+flowchart LR
+  Q[Question] --> C{Refusal check}
+  C -->|refused| R[Fixed refusal]
+  C -->|allowed| L[llm node]
+  L -->|tool calls| T[tools node]
+  T -->|results| L
+  L -->|no tool call| A[Answer and records]
+```
+
+Before the model is called, email addresses are removed from the question, and injection, secret and action requests are refused by pattern.
+
+1. The model receives the system prompt and the question, and may call one or more of eight queries: `sends_on_date`, `campaign_sends`, `response_funnel`, `which_to_scale`, `why_excluded`, `pending_or_failed_sends`, `live_activity`, `campaign_status`.
+2. Each query runs on a read-only connection with the user's role: `why_excluded` is refused to viewers, and viewers get counts without customer IDs.
+3. The results go back to the model, which calls another query or writes the answer. A limit of 10 graph steps stops a loop.
+4. The page shows the answer with the records of the last query made.
+5. Each answered or refused question is written to `audit.trace_log` with its trace ID; an answered one lists the queries used.
+
+The system prompt asks the model to use only returned facts, to name the data mode and not to invent dates. These are instructions, not checks.
+
+**Limits compared with the previous assistant**
+
+- The refusal patterns catch only common wordings. The model has no "action" choice to catch the rest; it still cannot change business records, because it has only the read-only queries.
+- The wording is not checked, so a wrong number or a false delivery claim can reach the page. The records are shown beside the answer.
+- There is no daily call limit.
+- Model calls are not logged in `audit.model_usage`, so the cost report does not count them. A question that fails with an error is not in the audit log.
+- There is no evaluation set. The automated tests cover the queries, the route's sign-in, the refusals, the audit entry and one pass through the graph with a pretend model, not answer quality.
 
 ## Deployment, observability and costs
 
@@ -156,7 +181,9 @@ Prompts are versioned files; calls are logged in `audit.model_usage`. The check 
 
 **Modes:** fixture (pretend provider, tests), local (database, simulator), live (Gmail, OpenAI).
 
-**Observability:** `audit.trace_log`, `trace.jsonl` export, model usage and cost ledgers, delivery status page.
+**Observability:** `audit.trace_log`, `trace.jsonl` export, model usage and cost ledgers, delivery status page. The assistant writes to the audit log but not to the model usage table.
+
+Measured on 19 December 2026, with the previous assistant:
 
 | Measured | Value |
 |---|---|
@@ -169,8 +196,8 @@ Prompts are versioned files; calls are logged in `audit.model_usage`. The check 
 
 ## Validation evidence and remaining risks
 
-- **Tests:** 324 automated tests pass on the final working copy (302 at the clean-install rehearsal on 19 December, before the Evaluate gate, the readiness check and the sign-in on `/segments` were added; the clean install was not repeated after that change). Scenario tests are spread across the test files and mapped per scenario.
-- **Scenarios:** SC01–SC24 recorded in [scenario_results.csv](evidence/scenario_results.csv) with limits.
+- **Tests:** 314 automated tests pass after the assistant was replaced (324 before; 302 at the clean-install rehearsal on 19 December; the clean install has not been repeated). Scenario tests are spread across the test files and mapped per scenario.
+- **Scenarios:** SC01–SC24 recorded in [scenario_results.csv](evidence/scenario_results.csv) with limits. The assistant parts of SC18, SC20 and SC23 were recorded with the previous assistant: SC18 refusals apply again (the test is now `tests/test_assistant_agent.py`), but the wording check in SC20 and the daily limit in SC23 no longer exist.
 - **Changed inputs:** seed, uplift, fatigue (simulation); stock, budget, offer and metric values (tests).
 
 **Failures found and fixed during the build**
@@ -179,7 +206,7 @@ Prompts are versioned files; calls are logged in `audit.model_usage`. The check 
 |---|---|
 | Two workers overspent the send budget | Lock plus in-flight reservation |
 | Email connection did not verify the server certificate | Default verified TLS context |
-| First real assistant run passed 16 of 20 | Cleaned model parameters, filled IDs from the question |
+| Previous assistant: first real run passed 16 of 20 | Cleaned model parameters, filled IDs from the question |
 | Verdicts were not saved, so 2 questions failed | Command to save verdicts |
 
 **Next priorities:** hosted database; external recipients and a public link address; larger or higher-effect experiments with group-specific messages; a worker with reconciliation of unknown sends and bounce reading; replacement for the deprecated model.

@@ -127,19 +127,7 @@ From `codebase\backend`. The second command saves the result as evidence:
 .venv\Scripts\python -m pytest tests\test_cutoff.py -v | Out-File -Encoding utf8 ..\..\evidence\cutoff_test_output.txt
 ```
 
-### 5. OpenAI call
-
-From `codebase\backend` (one real call, uses your key):
-
-```powershell
-.venv\Scripts\python -m app.modules.assistant.verify_openai
-```
-
-See the logged calls (pgAdmin):
-
-```sql
-SELECT * FROM audit.model_usage;
-```
+### 5. OpenAI key
 
 A Windows variable named `OPENAI_API_KEY` overrides `codebase\.env`. If `echo $env:OPENAI_API_KEY`
 shows a value you do not want used, run `Remove-Item Env:OPENAI_API_KEY` (this terminal only).
@@ -276,18 +264,13 @@ Two-worker check (`python -m app.modules.delivery.concurrency_check`): it saves 
 
 ## Phase 8 · AI marketing assistant
 
-Needs `OPENAI_API_KEY` in `codebase/.env`. Optional: `MAX_MODEL_CALLS_PER_DAY` (default 200).
+Needs `OPENAI_API_KEY` in `codebase/.env`.
 
 ```powershell
 cd codebase\backend
-# 1. Check the key works
-.venv\Scripts\python -m app.modules.assistant.verify_openai
-# 2. Ask one question in the terminal (small cost)
-.venv\Scripts\python -m app.modules.assistant.ask "Which sends are pending?"
-# 3. The 20-question set: writes evidence/marketing_questions.md and evidence/model_usage.csv
-#    (first save the verdicts: Experiments page > Evaluate at maturity)
-.venv\Scripts\python -m app.modules.assistant.evaluate
-# 4. Run all tests (expected: 297 passed)
+# 1. Ask questions in the terminal (small cost; type exit to stop)
+.venv\Scripts\python -m app.modules.assistant.simple_agent
+# 2. Run all tests
 .venv\Scripts\python -m pytest -q
 ```
 
@@ -305,8 +288,6 @@ cd codebase\backend
 .venv\Scripts\python -m app.modules.trace_export
 # 50,000 simulated outcomes, nothing saved: evidence/load_benchmark.md
 .venv\Scripts\python -m app.modules.benchmark
-# Routing on OpenAI and a local Ollama model: evidence/model_comparison.md
-.venv\Scripts\python -m app.modules.assistant.compare_local llama3.2
 # Cost ledger and projections: evidence/tool_cost_ledger.csv and cost_report.md
 .venv\Scripts\python -m app.modules.cost_report
 # All tests (expected: 324 passed)

@@ -12,7 +12,6 @@ from pathlib import Path
 # text() marks a string as SQL
 from sqlalchemy import text
 
-from app.modules.assistant.evaluate import cost
 from app.modules.assistant.tools import read_only
 
 EVIDENCE = Path(__file__).resolve().parents[4] / "evidence"
@@ -31,6 +30,14 @@ QUESTIONS, PEER_SENDS, PRODUCTION, CAMPAIGNS, PER_CAMPAIGN = 500, 100, 50_000, 1
 HEADER = ("service,capability,mode,plan,pricing_url,checked_on,currency,setup_cost,usage_unit,sample_quantity,gross_sample_cost,"
           "allowance_or_credit,cash_sample_cost,classroom_month_usage,classroom_month_cost,production_50000_message_cost,"
           "request_evidence,exclusions").split(",")
+# USD per 1 million tokens, from the OpenAI page above, read on CHECKED
+PRICE = {"input": 0.15, "cached": 0.075, "output": 0.60}
+
+
+def cost(input_tokens, cached_tokens, output_tokens) -> float:
+    # Cached input is part of the input count and is cheaper
+    cached = cached_tokens or 0
+    return (((input_tokens or 0) - cached) * PRICE["input"] + cached * PRICE["cached"] + (output_tokens or 0) * PRICE["output"]) / 1_000_000
 
 
 def measure(conn) -> dict:

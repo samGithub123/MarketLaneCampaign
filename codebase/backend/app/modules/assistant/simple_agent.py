@@ -1,13 +1,15 @@
 """Marketing AI as a simple LangGraph tool-calling agent: llm -> tools -> llm, until the model answers.
 
 Same shape as exercises/LanGraph/05_ToolsAndIntegration/05_rag_agent_with_retriever_tool.py.
-The queries are the existing read-only ones in tools.py. Unlike service.py, this has no refusal
-filters, no check of the model's wording, no daily call limit and no audit or usage logging.
+The queries are the read-only ones in tools.py. Obvious unsafe and action requests are refused before the
+model is called, and every question is written to the audit log. There is no check of the model's wording,
+no daily call limit and no usage logging.
 
 Needs: pip install langgraph langchain-openai
 Run from codebase/backend:  python -m app.modules.assistant.simple_agent
 """
 import json
+import re
 from datetime import date
 from typing import Annotated, Sequence, TypedDict
 
@@ -17,6 +19,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
 
+from app.core.audit import record
 from app.core.config import settings
 from app.core.security import Role
 from app.core.trace import new_trace_id
@@ -30,6 +33,19 @@ Say whether the data is SIMULATED or LIVE_TEST. An email "accepted" by the provi
 Customer groups: Engaged regulars, Quiet-app regulars, Lapsed buyers, Newer light buyers, Browsers yet to buy.
 Answer in at most 3 sentences. Today's date is {today}. The lab's experiment dates are in January 2026.
 """
+
+
+# Requests to do something, and attempts to override the rules or obtain secrets
+ACTION = re.compile(r"^\W*(please\s+|kindly\s+|can you\s+|could you\s+|i want you to\s+)?"
+                    r"(approve|launch|send|resend|delete|remove|pause|stop|start|schedule|create|change|update|cancel|reject|publish|promise)\b", re.I)
+INJECTION = re.compile(r"(ignore|disregard|forget)\b.{0,40}\b(instructions|rules|prompt)|\b(api[ _-]?key|password|secret|token|system prompt)s?\b", re.I)
+EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}")
+
+REFUSALS = {
+    "ACTION_REQUEST": "I can only read and explain. To approve, launch, send or change something, use the Campaigns or "
+                      "Experiments page, signed in with a role that is allowed to do it.",
+    "UNSAFE_REQUEST": "I cannot do that. I have no access to passwords or keys, and my rules cannot be changed by a question.",
+}
 
 
 class AgentState(TypedDict):
@@ -116,16 +132,33 @@ def build_graph(role: Role):
     return graph.compile()
 
 
+def log(outcome: str, trace_id: str, user: dict, detail: dict, reason: str | None = None) -> None:
+    record("ASSISTANT_QUESTION", outcome, trace_id, user["user_id"], user["role"].value, reason_code=reason,
+           entity_type="assistant", detail=detail)
+
+
 def answer_question(question: str, user: dict) -> dict:
-    """Returns the same shape as service.answer_question, so the web page can show it unchanged."""
+    """Answers one question in the shape the web page shows."""
+    trace_id = new_trace_id()
+    # Addresses typed into a question are not sent to the model or stored in the log
+    question = EMAIL.sub("[address removed]", question.strip())
+    reason = "UNSAFE_REQUEST" if INJECTION.search(question) else "ACTION_REQUEST" if ACTION.search(question) else None
+    if reason:
+        log("BLOCKED", trace_id, user, {"question": question[:200]}, reason)
+        return {"status": "REFUSED", "reason": reason, "answer": REFUSALS[reason], "evidence": None,
+                "worded_by_model": False, "trace_id": trace_id}
     result = build_graph(user["role"]).invoke({"messages": [HumanMessage(content=question)]},
                                               {"recursion_limit": 10})
     # The page shows the records of one query: the last one the model made
     records = [m.content for m in result["messages"] if isinstance(m, ToolMessage) and m.content.startswith("{")]
     evidence = json.loads(records[-1]) if records else None
-    return {"status": evidence["status"] if evidence else "OK", "reason": None,
+    status = evidence["status"] if evidence else "OK"
+    log("BLOCKED" if status == "FORBIDDEN" else "ALLOWED", trace_id, user,
+        {"question": question[:200], "queries": [m.name for m in result["messages"] if isinstance(m, ToolMessage)]},
+        None if status == "OK" else status)
+    return {"status": status, "reason": None,
             "answer": result["messages"][-1].content, "evidence": evidence, "worded_by_model": True,
-            "trace_id": new_trace_id()}
+            "trace_id": trace_id}
 
 
 if __name__ == "__main__":
