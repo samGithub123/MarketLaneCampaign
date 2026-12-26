@@ -100,6 +100,7 @@ Draws are SHA-256 of (seed, run, customer, event name); the arm is never an inpu
 - **Verdict:** `SCALE` needs a gain ≥ INR 25, interval low above 0 and corrected p < 0.05. Interval entirely below 0 → `PAUSE/HARM`. More than INR 5 below control can never scale.
 - **Holdout:** the rollout list takes only `POOL` customers with no earlier send, and rechecks eligibility and offer.
 - **Logging:** every look is recorded as interim or final; a mature verdict is not hidden by a later interim one. No sequential testing.
+- **Readiness:** `POST /experiments/evaluate` first asks `experiment/readiness.py` which experiments are frozen, assigned and health-checked (`GET /experiments/readiness` shows the same answer to the page). Only those are simulated (`simulation/runner.py`, replayed if already saved) and evaluated. Others are returned in `skipped` with the reasons `NOT_FROZEN`, `NOT_ASSIGNED` or `HEALTH_CHECK_MISSING`; if none is ready the route refuses with 409 and an audit entry. A look at the results (`peek`) is refused before assignment.
 
 ## Approval, dispatch and callback flow
 
@@ -151,7 +152,7 @@ Prompts are versioned files; calls are logged in `audit.model_usage`. The check 
 
 **Clean start:** create `marketlane_db`; copy `.env.example`; install `requirements.txt` in a virtual environment; `python database/apply_migrations.py`; create demo users; build the groups, experiments, simulated responses and verdicts; start the API and website ([codebase/README.md](codebase/README.md)). Versions are locked (`requirements.lock.txt`, `package-lock.json`).
 
-**Rehearsed on 19 December 2026** from the extracted submission ZIP, with a new Python environment and an empty database: 302 tests passed, the website built, and `experiment_results.csv` and `decision_report.md` came out identical to the submitted files. The setup script reuses the recorded campaign IDs because the arm draw includes the experiment ID; campaigns created by people get random IDs.
+**Rehearsed on 19 December 2026** from the extracted submission ZIP, with a new Python environment and an empty database: 302 tests passed at that time, the website built, and `experiment_results.csv` and `decision_report.md` came out identical to the submitted files. The setup script reuses the recorded campaign IDs because the arm draw includes the experiment ID; campaigns created by people get random IDs.
 
 **Modes:** fixture (pretend provider, tests), local (database, simulator), live (Gmail, OpenAI).
 
@@ -168,7 +169,7 @@ Prompts are versioned files; calls are logged in `audit.model_usage`. The check 
 
 ## Validation evidence and remaining risks
 
-- **Tests:** 302 automated tests passed, on a copy of the database and on a clean install. Scenario tests are spread across the test files and mapped per scenario.
+- **Tests:** 324 automated tests pass on the final working copy (302 at the clean-install rehearsal on 19 December, before the Evaluate gate, the readiness check and the sign-in on `/segments` were added; the clean install was not repeated after that change). Scenario tests are spread across the test files and mapped per scenario.
 - **Scenarios:** SC01–SC24 recorded in [scenario_results.csv](evidence/scenario_results.csv) with limits.
 - **Changed inputs:** seed, uplift, fatigue (simulation); stock, budget, offer and metric values (tests).
 

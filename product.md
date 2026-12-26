@@ -41,10 +41,12 @@ Permissions are enforced by the server. Every refusal is written to the audit lo
 2. The analyst or manager drafts a campaign with two messages built on approved offers.
 3. The manager requests approval. The approver checks the audience, exclusion reasons and offers, then approves. Copy, offers and audience are frozen.
 4. The manager freezes the experiment plan and assigns customers to A, B, control and pool.
-5. The simulator produces outcomes. At maturity the analyst evaluates and reads the verdict.
+5. The analyst, manager or approver runs the health checks. At maturity the analyst evaluates, which runs the simulator for each ready experiment, and reads the verdict.
 6. Only a `SCALE` verdict makes a rollout list from the untouched pool.
 7. The operator sends the approved copy to registered test recipients from the command line.
 8. Anyone signed in asks what happened on **Marketing AI**.
+
+**Evaluate gate.** Evaluate and Early look use only experiments whose plan is frozen, whose customers are assigned and whose health checks (split ratio, sample size, identical messages) are on record. A flagged check counts as done and still blocks a winner. For each ready experiment the simulator run is saved or replayed first, then the verdict is computed. Experiments that are not ready are skipped and listed with what each is waiting for, in a message on the page and in the response; if none is ready the server answers 409 and logs the refusal. The buttons are hidden for viewers and disabled until at least one experiment is ready. Every page, including Segments, needs sign-in.
 
 ## Goals, metrics and scope
 

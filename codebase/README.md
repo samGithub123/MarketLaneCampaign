@@ -12,7 +12,7 @@ codebase/
 ```
 All SQL (source data, migrations and audit queries) is in [`../database/`](../database/). Run commands: [`../COMMANDS.md`](../COMMANDS.md).
 
-**Built so far:** `GET /health` (API and database connectivity); customer segmentation (`app/modules/analytics/`), `GET /segments` and the Segments page at `/segments`; consent, suppression, frequency-cap and quiet-hours checks (`app/modules/eligibility.py`); offer, stock, copy and budget checks (`offers.py`); campaigns, variants and approval (`campaign_flow.py`, `/campaigns` routes); sign-in with four roles (`/auth/login`); and the Campaigns page at `/campaigns`; pre-registered experiment plans, seeded within-group assignment and health checks (`app/modules/experiment/`, `/experiments` routes) and the Experiments page at `/experiments`; a repeatable response simulator (`simulator/marketlane_sim/`, `app/modules/simulation/`); outcome metrics, statistics, saved verdicts and rollout eligibility (`app/modules/experiment/`); a test-recipient registry, safe dispatcher, Gmail sending and signed recipient links (`app/modules/delivery/`, with the link pages served by `app/public_main.py`); and the read-only Marketing AI (`app/modules/assistant/`, `POST /assistant/ask`, page at `/marketing-ai`).
+**Built so far:** `GET /health` (API and database connectivity); customer segmentation (`app/modules/analytics/`), `GET /segments` (sign-in required) and the Segments page at `/segments`; consent, suppression, frequency-cap and quiet-hours checks (`app/modules/eligibility.py`); offer, stock, copy and budget checks (`offers.py`); campaigns, variants and approval (`campaign_flow.py`, `/campaigns` routes); sign-in with four roles (`/auth/login`); and the Campaigns page at `/campaigns`; pre-registered experiment plans, seeded within-group assignment and health checks (`app/modules/experiment/`, `/experiments` routes) and the Experiments page at `/experiments`; a repeatable response simulator (`simulator/marketlane_sim/`, `app/modules/simulation/`); outcome metrics, statistics, saved verdicts and rollout eligibility (`app/modules/experiment/`); a test-recipient registry, safe dispatcher, Gmail sending and signed recipient links (`app/modules/delivery/`, with the link pages served by `app/public_main.py`); and the read-only Marketing AI (`app/modules/assistant/`, `POST /assistant/ask`, page at `/marketing-ai`).
 
 ## Prerequisites
 Python 3.11, Node 20+, local PostgreSQL 18. All commands are for PowerShell.
@@ -49,7 +49,7 @@ A new database has the source data but no groups, users or experiments. From `co
 .venv\Scripts\python -m app.modules.simulation.setup_experiments    # four approved, frozen, assigned experiments
 .venv\Scripts\python -m app.modules.simulation.runner               # simulated responses
 .venv\Scripts\python -m app.modules.experiment.save_verdicts        # verdicts
-.venv\Scripts\python -m pytest -q                                   # expected: 302 passed
+.venv\Scripts\python -m pytest -q                                   # expected: 324 passed
 ```
 The setup script reuses the recorded campaign IDs, so arms, outcomes and verdicts match `evidence/`.
 The live test recipients and the sends made to them are not recreated: they are private to the original database.

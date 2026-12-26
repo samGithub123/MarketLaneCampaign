@@ -239,6 +239,7 @@ cd codebase\backend
 ```
 
 Results page: open http://localhost:3000/experiments, sign in as analyst, manager or approver and click **Evaluate at maturity**.
+The buttons work once an experiment is frozen, assigned and health-checked (the manager freezes and assigns; run the checks on the same page). The page lists any experiment that is skipped and why.
 
 ---
 
@@ -308,7 +309,7 @@ cd codebase\backend
 .venv\Scripts\python -m app.modules.assistant.compare_local llama3.2
 # Cost ledger and projections: evidence/tool_cost_ledger.csv and cost_report.md
 .venv\Scripts\python -m app.modules.cost_report
-# All tests (expected: 302 passed)
+# All tests (expected: 324 passed)
 .venv\Scripts\python -m pytest -q
 ```
 
